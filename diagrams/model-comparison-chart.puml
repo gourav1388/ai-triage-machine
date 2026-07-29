@@ -1,0 +1,112 @@
+@startuml ML Model Comparison
+
+!define RECTANGLE class
+
+skinparam defaultFontName Arial
+skinparam backgroundColor #FEFEFE
+
+title Machine Learning Model Comparison\nIsolation Forest vs LSTM Autoencoder
+
+' Performance Metrics Table
+rectangle "Performance Metrics" as metrics #E8F4F8 {
+    |= Metric |= Isolation Forest |= LSTM Autoencoder |= Winner |
+    | **Precision** | <color:#27AE60>**0.82**</color> | 0.75 | <color:#27AE60>✓ Isolation Forest</color> |
+    | **Recall** | <color:#27AE60>**0.78**</color> | 0.71 | <color:#27AE60>✓ Isolation Forest</color> |
+    | **F1-Score** | <color:#27AE60>**0.80**</color> | 0.73 | <color:#27AE60>✓ Isolation Forest</color> |
+    | **ROC-AUC** | <color:#27AE60>**0.85**</color> | 0.79 | <color:#27AE60>✓ Isolation Forest</color> |
+}
+
+' Training Characteristics
+rectangle "Training Characteristics" as training #FFF3E0 {
+    |= Aspect |= Isolation Forest |= LSTM Autoencoder |= Winner |
+    | **Training Time** | <color:#27AE60>**4 minutes**</color> | 2 hours | <color:#27AE60>✓ Isolation Forest</color> |
+    | **Data Required** | <color:#27AE60>**Unsupervised**</color> | Unsupervised | <color:#F39C12>Tie</color> |
+    | **Model Size** | <color:#27AE60>**2.5 MB**</color> | 45 MB | <color:#27AE60>✓ Isolation Forest</color> |
+    | **Memory Usage** | <color:#27AE60>**150 MB**</color> | 800 MB | <color:#27AE60>✓ Isolation Forest</color> |
+}
+
+' Inference Performance
+rectangle "Inference Performance" as inference #E8F5E9 {
+    |= Aspect |= Isolation Forest |= LSTM Autoencoder |= Winner |
+    | **Inference Time** | <color:#27AE60>**<1 ms**</color> | ~5 ms | <color:#27AE60>✓ Isolation Forest</color> |
+    | **Throughput** | <color:#27AE60>**10,000/sec**</color> | 200/sec | <color:#27AE60>✓ Isolation Forest</color> |
+    | **Real-time** | <color:#27AE60>**Yes**</color> | Borderline | <color:#27AE60>✓ Isolation Forest</color> |
+    | **Scalability** | <color:#27AE60>**Excellent**</color> | Good | <color:#27AE60>✓ Isolation Forest</color> |
+}
+
+' Algorithm Characteristics
+rectangle "Algorithm Characteristics" as algo #F3E5F5 {
+    |= Aspect |= Isolation Forest |= LSTM Autoencoder |
+    | **Type** | Tree-based ensemble | Deep learning |
+    | **Approach** | Isolation via random splits | Reconstruction error |
+    | **Interpretability** | Medium | Low |
+    | **Hyperparameters** | 3 main params | 10+ params |
+    | **Tuning Effort** | Low | High |
+    | **Stability** | High (deterministic) | Medium (random init) |
+}
+
+' Visual Comparison Bar Chart (ASCII representation)
+rectangle "Performance Comparison (0-1 scale)" as chart #FFFFFF {
+    **Precision:**
+    Isolation Forest: ████████████████ 0.82
+    LSTM Autoenc.:   ███████████████  0.75
+
+    **Recall:**
+    Isolation Forest: ████████████████ 0.78
+    LSTM Autoenc.:   ██████████████   0.71
+
+    **F1-Score:**
+    Isolation Forest: ████████████████ 0.80
+    LSTM Autoenc.:   ███████████████  0.73
+
+    **Training Speed (inverse time):**
+    Isolation Forest: ████████████████████ Fast (4min)
+    LSTM Autoenc.:   █                    Slow (2hrs)
+
+    **Inference Speed:**
+    Isolation Forest: ████████████████████ <1ms
+    LSTM Autoenc.:   ████████████████     5ms
+}
+
+' Decision Matrix
+note bottom
+    **Model Selection Decision: Isolation Forest ✓**
+
+    **Why Isolation Forest was chosen:**
+    1. ✅ Higher precision (82% vs 75%) - Fewer false alarms
+    2. ✅ Faster training (4 min vs 2 hrs) - Quick iterations
+    3. ✅ Real-time inference (<1ms) - Production-ready
+    4. ✅ Smaller model size (2.5MB) - Easy deployment
+    5. ✅ Lower resource usage - Cost-effective
+    6. ✅ Simpler tuning - Easier maintenance
+
+    **When LSTM Autoencoder might be better:**
+    - Complex temporal patterns (sequential dependencies)
+    - Very large datasets (millions of records)
+    - When deep learning infrastructure is already available
+    - If accuracy improvement justifies higher cost
+end note
+
+legend right
+    **Model Configuration:**
+
+    **Isolation Forest:**
+    n_estimators = 100
+    contamination = 0.05
+    max_samples = 'auto'
+    random_state = 42
+
+    **LSTM Autoencoder:**
+    layers = [64, 32, 16, 32, 64]
+    epochs = 50
+    batch_size = 32
+    optimizer = Adam(lr=0.001)
+
+    **Dataset:**
+    - 2.5M records
+    - 14 features
+    - 8.7% anomalies
+    - Train/Test: 80/20 split
+end legend
+
+@enduml

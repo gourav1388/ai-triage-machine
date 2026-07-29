@@ -1,0 +1,17 @@
+{
+  "type": "panel",
+  "name": "AI Insights Panel",
+  "id": "my-ai-insights-panel",
+  "info": {
+    "description": "Panel that queries FastAPI analyze endpoint and displays AI insights.",
+    "author": {
+      "name": "You"
+    },
+    "keywords": [
+      "ai",
+      "llm",
+      "observability"
+    ],
+    "version": "0.1.0"
+  }
+}

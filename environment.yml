@@ -1,0 +1,20 @@
+name: ga-pe
+channels:
+  - conda-forge
+  - defaults
+  - pytorch
+dependencies:
+  - python=3.10
+  - pip
+  - numpy=1.24.4
+  - pandas=1.5.3
+  - scipy=1.10.1
+  - scikit-learn
+  - pip:
+    - -r src/api/requirements.txt
+    - requests==2.31.0
+    - clyent==1.2.1
+
+# Notes:
+# - On Windows, prefer using WSL2 or Miniconda/Anaconda for best compatibility with binary packages.
+# - This environment uses pip to install the full `src/api/requirements.txt` after creating the conda base.

@@ -1,0 +1,292 @@
+[
+  {
+    "id": "anomaly_isolation_forest_0086",
+    "model": "isolation_forest",
+    "sample_index": 86,
+    "anomaly_score": -0.05102570517965288,
+    "ground_truth": 0,
+    "features": {
+      "cpu_usage_mean": 237728.94,
+      "cpu_usage_std": 106488.73,
+      "cpu_usage_max": 8283451.48,
+      "memory_usage_mean": 66889011200.0,
+      "memory_usage_std": 42701484032.0,
+      "memory_usage_max": 17970847744.0,
+      "network_rx_mean": 7.41,
+      "network_rx_std": 2.64,
+      "network_tx_mean": 1.79,
+      "network_tx_std": 7.0,
+      "disk_io_read_mean": 2575584.0,
+      "disk_io_write_mean": 0.000169766,
+      "request_rate_mean": 3.989694829686414,
+      "error_rate_mean": 36.16068877992324
+    },
+    "description": "Unusually low CPU usage (4.0%)",
+    "metadata": {
+      "detection_method": "isolation_forest",
+      "confidence": 0.05102570517965288,
+      "severity": "low"
+    }
+  },
+  {
+    "id": "anomaly_isolation_forest_0087",
+    "model": "isolation_forest",
+    "sample_index": 87,
+    "anomaly_score": -0.05102570517965288,
+    "ground_truth": 0,
+    "features": {
+      "cpu_usage_mean": 237729.51,
+      "cpu_usage_std": 106488.82,
+      "cpu_usage_max": 8283455.8,
+      "memory_usage_mean": 66889011200.0,
+      "memory_usage_std": 42682642432.0,
+      "memory_usage_max": 17940795392.0,
+      "network_rx_mean": 6.9,
+      "network_rx_std": 2.61,
+      "network_tx_mean": 1.79,
+      "network_tx_std": 7.0,
+      "disk_io_read_mean": 2564456.0,
+      "disk_io_write_mean": 0.000201472,
+      "request_rate_mean": 3.9897001765874336,
+      "error_rate_mean": 36.1888572333986
+    },
+    "description": "Unusually low CPU usage (4.0%)",
+    "metadata": {
+      "detection_method": "isolation_forest",
+      "confidence": 0.05102570517965288,
+      "severity": "low"
+    }
+  },
+  {
+    "id": "anomaly_isolation_forest_0088",
+    "model": "isolation_forest",
+    "sample_index": 88,
+    "anomaly_score": -0.0582354698046641,
+    "ground_truth": 0,
+    "features": {
+      "cpu_usage_mean": 237731.7,
+      "cpu_usage_std": 106489.04,
+      "cpu_usage_max": 8283458.3,
+      "memory_usage_mean": 66889011200.0,
+      "memory_usage_std": 42358886400.0,
+      "memory_usage_max": 17611390976.0,
+      "network_rx_mean": 6.75,
+      "network_rx_std": 2.65,
+      "network_tx_mean": 1.81,
+      "network_tx_std": 7.0,
+      "disk_io_read_mean": 2551088.0,
+      "disk_io_write_mean": 0.000239898,
+      "request_rate_mean": 3.9897258394072,
+      "error_rate_mean": 36.67287699418107
+    },
+    "description": "Unusually low CPU usage (4.0%)",
+    "metadata": {
+      "detection_method": "isolation_forest",
+      "confidence": 0.0582354698046641,
+      "severity": "low"
+    }
+  },
+  {
+    "id": "anomaly_isolation_forest_0089",
+    "model": "isolation_forest",
+    "sample_index": 89,
+    "anomaly_score": -0.04042482868074582,
+    "ground_truth": 0,
+    "features": {
+      "cpu_usage_mean": 237734.55,
+      "cpu_usage_std": 106489.51,
+      "cpu_usage_max": 8283459.82,
+      "memory_usage_mean": 66889011200.0,
+      "memory_usage_std": 41737510912.0,
+      "memory_usage_max": 16967946240.0,
+      "network_rx_mean": 6.85,
+      "network_rx_std": 2.74,
+      "network_tx_mean": 1.84,
+      "network_tx_std": 7.0,
+      "disk_io_read_mean": 2783848.0,
+      "disk_io_write_mean": 0.000281661,
+      "request_rate_mean": 3.9897620820108273,
+      "error_rate_mean": 37.60184197191421
+    },
+    "description": "Unusually low CPU usage (4.0%)",
+    "metadata": {
+      "detection_method": "isolation_forest",
+      "confidence": 0.04042482868074582,
+      "severity": "low"
+    }
+  },
+  {
+    "id": "anomaly_isolation_forest_0090",
+    "model": "isolation_forest",
+    "sample_index": 90,
+    "anomaly_score": -0.04077263315477253,
+    "ground_truth": 0,
+    "features": {
+      "cpu_usage_mean": 237737.72,
+      "cpu_usage_std": 106490.11,
+      "cpu_usage_max": 8283460.86,
+      "memory_usage_mean": 66889011200.0,
+      "memory_usage_std": 41395666944.0,
+      "memory_usage_max": 16598867968.0,
+      "network_rx_mean": 7.34,
+      "network_rx_std": 2.91,
+      "network_tx_mean": 1.9,
+      "network_tx_std": 7.0,
+      "disk_io_read_mean": 2110512.0,
+      "disk_io_write_mean": 0.000352635,
+      "request_rate_mean": 3.989803554212372,
+      "error_rate_mean": 38.11290344803303
+    },
+    "description": "Unusually low CPU usage (4.0%)",
+    "metadata": {
+      "detection_method": "isolation_forest",
+      "confidence": 0.04077263315477253,
+      "severity": "low"
+    }
+  },
+  {
+    "id": "anomaly_isolation_forest_0091",
+    "model": "isolation_forest",
+    "sample_index": 91,
+    "anomaly_score": -0.02127785135003646,
+    "ground_truth": 0,
+    "features": {
+      "cpu_usage_mean": 237740.49,
+      "cpu_usage_std": 106490.66,
+      "cpu_usage_max": 8283462.21,
+      "memory_usage_mean": 66889011200.0,
+      "memory_usage_std": 41173929984.0,
+      "memory_usage_max": 16385564672.0,
+      "network_rx_mean": 8.03,
+      "network_rx_std": 3.13,
+      "network_tx_mean": 1.98,
+      "network_tx_std": 7.0,
+      "disk_io_read_mean": 2735704.0,
+      "disk_io_write_mean": 0.000383862,
+      "request_rate_mean": 3.989839875347627,
+      "error_rate_mean": 38.44440328040012
+    },
+    "description": "Unusually low CPU usage (4.0%) | High system load (1m: 8.03, 5m: 3.13)",
+    "metadata": {
+      "detection_method": "isolation_forest",
+      "confidence": 0.02127785135003646,
+      "severity": "low"
+    }
+  },
+  {
+    "id": "anomaly_isolation_forest_0092",
+    "model": "isolation_forest",
+    "sample_index": 92,
+    "anomaly_score": -0.022883287512798778,
+    "ground_truth": 0,
+    "features": {
+      "cpu_usage_mean": 237743.29,
+      "cpu_usage_std": 106491.13,
+      "cpu_usage_max": 8283463.65,
+      "memory_usage_mean": 66889011200.0,
+      "memory_usage_std": 40675860480.0,
+      "memory_usage_max": 15889035264.0,
+      "network_rx_mean": 8.75,
+      "network_rx_std": 3.36,
+      "network_tx_mean": 2.06,
+      "network_tx_std": 7.0,
+      "disk_io_read_mean": 3107384.0,
+      "disk_io_write_mean": 0.000411779,
+      "request_rate_mean": 3.9898755984167167,
+      "error_rate_mean": 39.18902410086756
+    },
+    "description": "Unusually low CPU usage (4.0%) | High system load (1m: 8.75, 5m: 3.36)",
+    "metadata": {
+      "detection_method": "isolation_forest",
+      "confidence": 0.022883287512798778,
+      "severity": "low"
+    }
+  },
+  {
+    "id": "anomaly_isolation_forest_0093",
+    "model": "isolation_forest",
+    "sample_index": 93,
+    "anomaly_score": -0.00949758781634058,
+    "ground_truth": 0,
+    "features": {
+      "cpu_usage_mean": 237745.19,
+      "cpu_usage_std": 106491.52,
+      "cpu_usage_max": 8283466.17,
+      "memory_usage_mean": 66889011200.0,
+      "memory_usage_std": 40460521472.0,
+      "memory_usage_max": 15667798016.0,
+      "network_rx_mean": 8.53,
+      "network_rx_std": 3.4,
+      "network_tx_mean": 2.08,
+      "network_tx_std": 7.0,
+      "disk_io_read_mean": 2399696.0,
+      "disk_io_write_mean": 0.00048451,
+      "request_rate_mean": 3.989899916442198,
+      "error_rate_mean": 39.5109589062067
+    },
+    "description": "Unusually low CPU usage (4.0%) | High system load (1m: 8.53, 5m: 3.40)",
+    "metadata": {
+      "detection_method": "isolation_forest",
+      "confidence": 0.00949758781634058,
+      "severity": "low"
+    }
+  },
+  {
+    "id": "anomaly_isolation_forest_0094",
+    "model": "isolation_forest",
+    "sample_index": 94,
+    "anomaly_score": -0.002005869927652504,
+    "ground_truth": 0,
+    "features": {
+      "cpu_usage_mean": 237746.9,
+      "cpu_usage_std": 106491.92,
+      "cpu_usage_max": 8283468.87,
+      "memory_usage_mean": 66889011200.0,
+      "memory_usage_std": 40150536192.0,
+      "memory_usage_max": 15351230464.0,
+      "network_rx_mean": 8.89,
+      "network_rx_std": 3.56,
+      "network_tx_mean": 2.14,
+      "network_tx_std": 7.0,
+      "disk_io_read_mean": 2508744.0,
+      "disk_io_write_mean": 0.000528045,
+      "request_rate_mean": 3.989922148138973,
+      "error_rate_mean": 39.97439120164479
+    },
+    "description": "Unusually low CPU usage (4.0%) | High system load (1m: 8.89, 5m: 3.56)",
+    "metadata": {
+      "detection_method": "isolation_forest",
+      "confidence": 0.002005869927652504,
+      "severity": "low"
+    }
+  },
+  {
+    "id": "anomaly_isolation_forest_0100",
+    "model": "isolation_forest",
+    "sample_index": 100,
+    "anomaly_score": -0.019246571914704136,
+    "ground_truth": 0,
+    "features": {
+      "cpu_usage_mean": 237758.53,
+      "cpu_usage_std": 106494.23,
+      "cpu_usage_max": 8283483.91,
+      "memory_usage_mean": 66889011200.0,
+      "memory_usage_std": 38995550208.0,
+      "memory_usage_max": 14126776320.0,
+      "network_rx_mean": 10.37,
+      "network_rx_std": 4.45,
+      "network_tx_mean": 2.48,
+      "network_tx_std": 8.0,
+      "disk_io_read_mean": 2873448.0,
+      "disk_io_write_mean": 0.000763377,
+      "request_rate_mean": 3.990070318175341,
+      "error_rate_mean": 41.70111127610749
+    },
+    "description": "Unusually low CPU usage (4.0%) | High system load (1m: 10.37, 5m: 4.45)",
+    "metadata": {
+      "detection_method": "isolation_forest",
+      "confidence": 0.019246571914704136,
+      "severity": "high"
+    }
+  }
+]

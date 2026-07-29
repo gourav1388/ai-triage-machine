@@ -1,0 +1,7 @@
+{
+  "dataset": "LogHub",
+  "total_sources": 19,
+  "processed_sources": 6,
+  "extraction_path": "/c/Users/Maahi/Documents/BITS_Pilani/Sem4_Dissertion/generative-ai-performance-engineering/generative-ai-performance-engineering-full/data/temp",
+  "status": "extracted_ready_for_processing"
+}

@@ -1,0 +1,265 @@
+@startuml Data Flow Diagram
+!define RECTANGLE class
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam backgroundColor #FEFEFE
+skinparam activity {
+    BackgroundColor #E8F4F8
+    BorderColor #4A90A4
+    BackgroundColor<<critical>> #FFE6E6
+    BorderColor<<critical>> #D32F2F
+    BackgroundColor<<ai>> #E8F5E9
+    BorderColor<<ai>> #43A047
+}
+
+title Data Flow: Metric Collection → Anomaly Detection → RCA → User Query
+
+|User|
+start
+:User sends HTTP request\nto Flask App\n(http://localhost:8000);
+
+|Flask Application|
+:Process request;
+:Generate structured logs\n(JSON format);
+:Write to /app/logs/app.log;
+:Expose Prometheus metrics\nat /metrics endpoint;
+note right
+    **Metrics exposed:**
+    - flask_http_request_duration_seconds
+    - flask_http_request_total
+    - process_cpu_seconds_total
+    - process_resident_memory_bytes
+end note
+
+|Node Exporter|
+fork
+    :Collect system metrics;
+    note right
+        **System metrics:**
+        - node_cpu_seconds_total
+        - node_memory_MemAvailable_bytes
+        - node_load1, node_load5, node_load15
+        - node_disk_io_time_seconds_total
+    end note
+fork again
+    |Promtail|
+    :Tail application logs\nfrom /app/logs;
+    :Parse JSON log entries;
+    :Ship to Loki;
+
+    |Loki|
+    :Store logs with labels\n{service="flask-app"};
+    :Index by timestamp;
+end fork
+
+|Prometheus|
+:Scrape metrics every 15s;
+fork
+    :Scrape Node Exporter\n(localhost:9100);
+fork again
+    :Scrape Flask App\n(localhost:8000/metrics);
+fork again
+    :Scrape FastAPI\n(localhost:8001/metrics);
+end fork
+:Store time-series data;
+:Retention: 15 days;
+
+|RCA Service - Anomaly Detection|
+:Scheduled job runs\nevery 60 seconds;
+note right
+    **Endpoint:** POST /anomalies
+    **Trigger:** Automated cron/scheduler
+end note
+
+:Query Prometheus for\nlast 5 minutes of metrics;
+note right
+    **PromQL Queries:**
+    - avg(rate(node_cpu_seconds_total[1m]))
+    - node_memory_MemAvailable_bytes
+    - node_load1
+    - rate(flask_http_request_total[1m])
+end note
+
+:Feature engineering\nfor ML model;
+note right
+    **Features extracted:**
+    1. cpu_utilization (%)
+    2. memory_utilization (%)
+    3. system_load_1m
+    4. request_rate (req/sec)
+    5. avg_response_time (sec)
+end note
+
+:Run Isolation Forest\nanomaly detection;
+note right
+    **Model params:**
+    - contamination=0.05
+    - n_estimators=100
+    - random_state=42
+
+    **Output:** anomaly_score (-1 or 1)
+end note
+
+if (Anomaly detected?) then (yes)
+    <<critical>>:Extract anomaly details;
+    note right
+        **Anomaly record:**
+        - detected_at (timestamp)
+        - service_name
+        - severity (critical/warning/info)
+        - cpu_utilization
+        - memory_utilization
+        - system_load_1m
+        - request_rate
+        - avg_response_time
+    end note
+
+    |RCA Service - RAG System|
+    <<ai>>:Trigger RCA generation;
+    note right
+        **Endpoint:** POST /rca
+        **Input:** anomaly_id
+    end note
+
+    <<ai>>:Query ChromaDB for\nsimilar past anomalies;
+    note right
+        **Vector search:**
+        - Embedding: all-MiniLM-L6-v2
+        - Similarity: Cosine distance
+        - Top K: 5 similar cases
+    end note
+
+    <<ai>>:Fetch Prometheus metrics\naround anomaly time\n(±5 minutes);
+
+    <<ai>>:Query Loki for\napplication logs\naround anomaly time;
+
+    <<ai>>:Build context prompt\nwith metrics + logs + similar cases;
+    note right
+        **Context includes:**
+        1. Current anomaly metrics
+        2. Historical trend (±5 min)
+        3. Application logs (errors/warnings)
+        4. Similar past anomalies (RAG)
+        5. System topology
+    end note
+
+    |Perplexity API|
+    <<ai>>:Send context to\nPerplexity AI (sonar model);
+    note right
+        **API params:**
+        - model: sonar
+        - max_tokens: 1000
+        - temperature: 0.3
+    end note
+
+    <<ai>>:Generate RCA analysis;
+    note right
+        **RCA components:**
+        1. Root cause identification
+        2. Impact assessment
+        3. Remediation steps
+        4. Prevention recommendations
+    end note
+
+    |RCA Service - Storage|
+    <<ai>>:Store RCA in PostgreSQL\nrca_analyses table;
+    note right
+        **RCA record:**
+        - anomaly_id (FK)
+        - rca_text (full analysis)
+        - rca_summary (brief)
+        - generated_at
+        - model_used
+    end note
+
+    <<ai>>:Update anomalies_with_rca\nmaterialized view;
+
+    |PostgreSQL|
+    :Persist anomaly + RCA;
+    note right
+        **Schema:**
+        - anomalies table (base data)
+        - rca_analyses table (AI insights)
+        - anomalies_with_rca view (joined)
+    end note
+else (no)
+    :Log: No anomaly detected;
+endif
+
+|Grafana Dashboard|
+fork
+    :Query Prometheus\nfor real-time metrics;
+    :Display time-series panels;
+fork again
+    :Query PostgreSQL\nanomalies_with_rca view;
+    :Display anomaly table\nwith RCA summaries;
+end fork
+
+|User - Natural Language Query|
+:User clicks "Open Chat"\nlink in Grafana;
+:Navigate to\nhttp://localhost:8002/chat;
+
+|RCA Service - Chat Interface|
+:Serve rca_chat.html;
+:User types question\n(e.g., "What was the most recent anomaly?");
+
+:POST /api/query endpoint;
+note right
+    **Request:**
+    {
+      "question": "...",
+      "context_hours": 24
+    }
+end note
+
+:Fetch recent anomalies\nfrom PostgreSQL\n(last 24 hours);
+
+:Build context with\nanomalies + RCA summaries;
+
+|Perplexity API|
+<<ai>>:Send question + context\nto Perplexity AI;
+
+<<ai>>:Generate natural language\nanswer with references;
+note right
+    **Response includes:**
+    - Direct answer to question
+    - Relevant anomaly references
+    - Timestamps and severity levels
+    - RCA summaries if applicable
+end note
+
+|RCA Service - Chat Interface|
+:Return answer + relevant\nanomalies to frontend;
+
+:Display in chat bubble\nwith clickable anomaly links;
+
+|User|
+:Read AI-generated answer;
+:Click anomaly link to view\ndetails in Grafana;
+
+stop
+
+legend right
+    **Data Flow Summary:**
+    |= Step |= Component |= Data Format |
+    | 1 | Metric Collection | Prometheus exposition format |
+    | 2 | Log Collection | JSON structured logs |
+    | 3 | Time-Series Storage | Prometheus TSDB |
+    | 4 | Feature Engineering | Pandas DataFrame |
+    | 5 | Anomaly Detection | Isolation Forest (scikit-learn) |
+    | 6 | RAG Retrieval | ChromaDB vectors |
+    | 7 | RCA Generation | Perplexity API (JSON) |
+    | 8 | Storage | PostgreSQL (relational) |
+    | 9 | Visualization | Grafana panels (JSON) |
+    | 10 | NL Query | Chat interface (REST API) |
+
+    **Key Technologies:**
+    - **Monitoring:** Prometheus, Node Exporter, Loki, Promtail
+    - **ML/AI:** Isolation Forest, ChromaDB, Perplexity (sonar)
+    - **Storage:** PostgreSQL, Prometheus TSDB
+    - **Frameworks:** FastAPI, Flask, Uvicorn
+    - **Visualization:** Grafana dashboards
+end legend
+
+@enduml

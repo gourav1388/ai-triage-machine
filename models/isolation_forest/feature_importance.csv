@@ -1,0 +1,15 @@
+feature,importance
+go_memstats_alloc_bytes,0.12230940252678618
+go_goroutines,0.09268735000089812
+node_load15,0.09104152840944112
+node_load1,0.08140657809400234
+node_load5,0.07915838311070164
+node_memory_MemAvailable_bytes,0.07581407265227187
+node_memory_MemFree_bytes,0.0701769385334521
+node_memory_MemTotal_bytes,0.06937538397151147
+node_cpu_seconds_total&cpu=0&mode=idle,0.061271896874033734
+memory_utilization,0.0594949851739497
+go_gc_duration_seconds_sum,0.05716599228638859
+node_cpu_seconds_total&cpu=0&mode=user,0.053517574210762
+node_cpu_seconds_total&cpu=0&mode=system,0.04776602451395402
+cpu_utilization,0.03881388964184712

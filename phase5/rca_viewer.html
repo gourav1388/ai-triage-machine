@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RCA Details Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e1e1e 0%, #2d2d2d 100%);
+            color: #e0e0e0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #252525;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff7043 0%, #ff5722 100%);
+            padding: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .metadata-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metadata-card {
+            background: #2d2d2d;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #ff7043;
+        }
+
+        .metadata-card .label {
+            color: #ff7043;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .metadata-card .value {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .severity-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .severity-critical { background: #d32f2f; color: white; }
+        .severity-high { background: #ff7043; color: white; }
+        .severity-medium { background: #ffa726; color: #1e1e1e; }
+        .severity-low { background: #66bb6a; color: #1e1e1e; }
+
+        .rca-section {
+            background: #2d2d2d;
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .rca-section h2 {
+            color: #ff7043;
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3d3d3d;
+        }
+
+        .rca-text {
+            background: #1e1e1e;
+            padding: 25px;
+            border-radius: 6px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.8;
+            border-left: 3px solid #ff7043;
+        }
+
+        .rca-text h3 {
+            color: #ffa726;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .rca-text h4 {
+            color: #66bb6a;
+            margin-top: 15px;
+            margin-bottom: 8px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #999;
+        }
+
+        .spinner {
+            border: 4px solid #3d3d3d;
+            border-top: 4px solid #ff7043;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #d32f2f;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px;
+        }
+
+        .back-button {
+            display: inline-block;
+            background: #3d3d3d;
+            color: #e0e0e0;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+
+        .back-button:hover {
+            background: #4d4d4d;
+        }
+
+        .features-table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+
+        .features-table th,
+        .features-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #3d3d3d;
+        }
+
+        .features-table th {
+            color: #ff7043;
+            font-weight: 600;
+        }
+
+        .features-table tr:hover {
+            background: #2d2d2d;
+        }
+
+        .anomaly-value {
+            color: #ff5252 !important;
+            font-weight: 700;
+        }
+
+        .tech-stack-section {
+            background: #2d2d2d;
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .tech-stack-section h2 {
+            color: #ff7043;
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3d3d3d;
+        }
+
+        .tech-stack-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .tech-card {
+            background: #1e1e1e;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 3px solid #66bb6a;
+        }
+
+        .tech-card h4 {
+            color: #66bb6a;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tech-card ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .tech-card li {
+            padding: 5px 0;
+            color: #e0e0e0;
+            font-size: 14px;
+        }
+
+        .tech-card li:before {
+            content: "▸ ";
+            color: #66bb6a;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 Root Cause Analysis</h1>
+            <div class="subtitle" id="anomaly-id-header">Loading...</div>
+        </div>
+
+        <div class="content">
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Loading RCA details...</p>
+            </div>
+
+            <div id="error" style="display:none;"></div>
+
+            <div id="main-content" style="display:none;">
+                <!-- Metadata Grid -->
+                <div class="metadata-grid" id="metadata-grid"></div>
+
+                <!-- Technical Stack Section -->
+                <div class="tech-stack-section" id="tech-stack-section">
+                    <h2>🔧 Application Technical Stack</h2>
+                    <div class="tech-stack-grid" id="tech-stack-grid"></div>
+                </div>
+
+                <!-- RCA Text -->
+                <div class="rca-section">
+                    <h2>📋 Root Cause Analysis</h2>
+                    <div class="rca-text" id="rca-text"></div>
+                </div>
+
+                <a href="javascript:history.back()" class="back-button">← Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get anomaly_id from URL parameter
+        const params = new URLSearchParams(window.location.search);
+        const anomalyId = params.get('anomaly_id');
+
+        const loadingEl = document.getElementById('loading');
+        const errorEl = document.getElementById('error');
+        const mainContentEl = document.getElementById('main-content');
+
+        if (!anomalyId) {
+            showError('No anomaly_id provided in URL');
+        } else {
+            fetchRCAData(anomalyId);
+        }
+
+        async function fetchRCAData(anomalyId) {
+            try {
+                // Fetch from RCA API
+                const response = await fetch(`http://localhost:8002/api/anomalies?limit=100&hours=168`);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                const anomaly = data.find(a => a.anomaly_id === anomalyId);
+
+                if (!anomaly) {
+                    throw new Error(`Anomaly "${anomalyId}" not found`);
+                }
+
+                displayRCA(anomaly);
+            } catch (error) {
+                showError(`Failed to load RCA: ${error.message}`);
+            }
+        }
+
+        function displayRCA(anomaly) {
+            // Hide loading, show content
+            loadingEl.style.display = 'none';
+            mainContentEl.style.display = 'block';
+
+            // Update header
+            document.getElementById('anomaly-id-header').textContent = anomaly.anomaly_id;
+
+            // Parse date properly - handle both ISO string and timestamp formats
+            let detectedDate = 'N/A';
+            try {
+                if (anomaly.detected_at) {
+                    // Try ISO string format first
+                    detectedDate = new Date(anomaly.detected_at).toLocaleString();
+                } else if (anomaly.time) {
+                    // Check if it's a Unix timestamp (number) or ISO string
+                    const timeValue = typeof anomaly.time === 'number' ? anomaly.time : Date.parse(anomaly.time);
+                    detectedDate = new Date(timeValue).toLocaleString();
+                }
+            } catch (e) {
+                console.error('Date parsing error:', e);
+                detectedDate = anomaly.detected_at || anomaly.time || 'N/A';
+            }
+
+            // Determine if CPU and Memory are anomalous (highlight in red)
+            const cpuValue = anomaly.cpu_utilization;
+            const memoryValue = anomaly.memory_utilization;
+            const loadValue = anomaly.system_load_1m;
+
+            const isCpuAnomaly = cpuValue && cpuValue > 35;
+            const isMemoryAnomaly = memoryValue && memoryValue > 75;
+            const isLoadAnomaly = loadValue && loadValue > 4;
+
+            // Build metadata grid with conditional styling
+            const metadataHtml = `
+                <div class="metadata-card">
+                    <div class="label">Detected At</div>
+                    <div class="value">${detectedDate}</div>
+                </div>
+                <div class="metadata-card">
+                    <div class="label">Service</div>
+                    <div class="value">${anomaly.service_name || 'Unknown'}</div>
+                </div>
+                <div class="metadata-card">
+                    <div class="label">Severity</div>
+                    <div class="value">
+                        <span class="severity-badge severity-${anomaly.severity}">${anomaly.severity}</span>
+                    </div>
+                </div>
+                <div class="metadata-card">
+                    <div class="label">Detection Type</div>
+                    <div class="value">${anomaly.detection_type || 'N/A'}</div>
+                </div>
+                <div class="metadata-card">
+                    <div class="label">CPU Utilization ${isCpuAnomaly ? '⚠️' : ''}</div>
+                    <div class="value ${isCpuAnomaly ? 'anomaly-value' : ''}">${cpuValue?.toFixed(1) || 'N/A'}%</div>
+                </div>
+                <div class="metadata-card">
+                    <div class="label">Memory Utilization ${isMemoryAnomaly ? '⚠️' : ''}</div>
+                    <div class="value ${isMemoryAnomaly ? 'anomaly-value' : ''}">${memoryValue?.toFixed(1) || 'N/A'}%</div>
+                </div>
+                <div class="metadata-card">
+                    <div class="label">System Load (1m) ${isLoadAnomaly ? '⚠️' : ''}</div>
+                    <div class="value ${isLoadAnomaly ? 'anomaly-value' : ''}">${loadValue?.toFixed(2) || 'N/A'}</div>
+                </div>
+                <div class="metadata-card">
+                    <div class="label">ML Anomaly Score</div>
+                    <div class="value">${anomaly.ml_anomaly_score?.toFixed(4) || 'N/A'}</div>
+                </div>
+                <div class="metadata-card">
+                    <div class="label">Model Used</div>
+                    <div class="value">${anomaly.model_used || 'N/A'}</div>
+                </div>
+                <div class="metadata-card">
+                    <div class="label">Generated By</div>
+                    <div class="value">${anomaly.generated_by || 'N/A'}</div>
+                </div>
+                <div class="metadata-card">
+                    <div class="label">Similar Cases</div>
+                    <div class="value">${anomaly.similar_cases_count || 0}</div>
+                </div>
+                <div class="metadata-card">
+                    <div class="label">Generation Time</div>
+                    <div class="value">${anomaly.generation_time_seconds?.toFixed(2) || 'N/A'}s</div>
+                </div>
+            `;
+
+            document.getElementById('metadata-grid').innerHTML = metadataHtml;
+
+            // Display Technical Stack
+            const techStackHtml = `
+                <div class="tech-card">
+                    <h4>Runtime Environment</h4>
+                    <ul>
+                        <li>Docker Containerized Services</li>
+                        <li>Docker Compose Orchestration</li>
+                        <li>Development Environment</li>
+                    </ul>
+                </div>
+                <div class="tech-card">
+                    <h4>Languages & Frameworks</h4>
+                    <ul>
+                        <li>Python 3.11 (Flask, FastAPI)</li>
+                        <li>Go (Prometheus, Node Exporter)</li>
+                        <li>JavaScript (Grafana)</li>
+                    </ul>
+                </div>
+                <div class="tech-card">
+                    <h4>Monitoring Stack</h4>
+                    <ul>
+                        <li>Prometheus (Metrics Collection)</li>
+                        <li>Grafana (Visualization)</li>
+                        <li>Loki (Log Aggregation)</li>
+                        <li>PostgreSQL (RCA Storage)</li>
+                    </ul>
+                </div>
+                <div class="tech-card">
+                    <h4>AI/ML Components</h4>
+                    <ul>
+                        <li>Isolation Forest (Anomaly Detection)</li>
+                        <li>ChromaDB (Vector Store)</li>
+                        <li>Perplexity API (RCA Generation)</li>
+                        <li>RAG Pipeline (Context Retrieval)</li>
+                    </ul>
+                </div>
+                <div class="tech-card">
+                    <h4>Monitored Services</h4>
+                    <ul>
+                        <li>Flask App (Port 8000)</li>
+                        <li>FastAPI Backend (Port 8001)</li>
+                        <li>Node Exporter (Port 9100)</li>
+                        <li>RCA Service (Port 8002)</li>
+                    </ul>
+                </div>
+                <div class="tech-card">
+                    <h4>Resource Limits</h4>
+                    <ul>
+                        <li>CPU Cores: 4</li>
+                        <li>Memory: 16 GB</li>
+                        <li>No Hard Container Limits</li>
+                    </ul>
+                </div>
+            `;
+
+            document.getElementById('tech-stack-grid').innerHTML = techStackHtml;
+
+            // Display RCA text
+            const rcaText = anomaly.rca_text || anomaly.rca_summary || 'No RCA available';
+            document.getElementById('rca-text').textContent = rcaText;
+        }
+
+        function showError(message) {
+            loadingEl.style.display = 'none';
+            errorEl.style.display = 'block';
+            errorEl.className = 'error';
+            errorEl.innerHTML = `
+                <h3>❌ Error</h3>
+                <p>${message}</p>
+                <a href="javascript:history.back()" class="back-button">← Go Back</a>
+            `;
+        }
+    </script>
+</body>
+</html>

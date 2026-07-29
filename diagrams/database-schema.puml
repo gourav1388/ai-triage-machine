@@ -1,0 +1,205 @@
+@startuml Database Schema - PostgreSQL (anomaly_rca)
+
+!define TABLE entity
+!define PRIMARY_KEY <b><color:#FF6B6B>PK</color></b>
+!define FOREIGN_KEY <b><color:#4ECDC4>FK</color></b>
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam backgroundColor #FEFEFE
+skinparam class {
+    BackgroundColor #E8F4F8
+    BorderColor #2C3E50
+    ArrowColor #34495E
+    FontSize 11
+}
+
+title Database Schema: anomaly_rca Database\n(PostgreSQL 15)
+
+' Anomalies Table
+entity "anomalies" as anomalies {
+    PRIMARY_KEY anomaly_id : VARCHAR(50)
+    --
+    detected_at : TIMESTAMP NOT NULL
+    service_name : VARCHAR(100) NOT NULL
+    severity : VARCHAR(20) NOT NULL
+    --
+    <i>Metric Values:</i>
+    cpu_utilization : FLOAT
+    memory_utilization : FLOAT
+    system_load_1m : FLOAT
+    system_load_5m : FLOAT
+    system_load_15m : FLOAT
+    request_rate : FLOAT
+    avg_response_time : FLOAT
+    error_rate : FLOAT
+    --
+    <i>ML Model Info:</i>
+    anomaly_score : FLOAT
+    confidence : FLOAT
+    --
+    <i>Context:</i>
+    description : TEXT
+    metadata : JSONB
+    --
+    created_at : TIMESTAMP DEFAULT NOW()
+    updated_at : TIMESTAMP
+    --
+    <b>Indexes:</b>
+    idx_anomalies_detected_at
+    idx_anomalies_service_name
+    idx_anomalies_severity
+}
+
+' RCA Analyses Table
+entity "rca_analyses" as rca {
+    PRIMARY_KEY rca_id : SERIAL
+    --
+    FOREIGN_KEY anomaly_id : VARCHAR(50) NOT NULL
+    --
+    <i>RCA Content:</i>
+    rca_text : TEXT NOT NULL
+    rca_summary : VARCHAR(500)
+    --
+    <i>AI Model Info:</i>
+    model_used : VARCHAR(50)
+    model_version : VARCHAR(20)
+    generation_time_seconds : FLOAT
+    --
+    <i>RAG Context:</i>
+    similar_cases_count : INTEGER
+    context_sources : JSONB
+    --
+    <i>Quality Metrics:</i>
+    confidence_score : FLOAT
+    tokens_used : INTEGER
+    --
+    generated_at : TIMESTAMP DEFAULT NOW()
+    --
+    <b>Indexes:</b>
+    idx_rca_anomaly_id
+    idx_rca_generated_at
+    --
+    <b>Foreign Key:</b>
+    FK: anomaly_id → anomalies(anomaly_id)
+    ON DELETE CASCADE
+}
+
+' Grafana Annotations Table
+entity "grafana_annotations" as grafana_ann {
+    PRIMARY_KEY annotation_id : SERIAL
+    --
+    FOREIGN_KEY anomaly_id : VARCHAR(50) NOT NULL
+    --
+    <i>Grafana Fields:</i>
+    dashboard_id : VARCHAR(50)
+    panel_id : INTEGER
+    time : BIGINT NOT NULL
+    time_end : BIGINT
+    --
+    <i>Annotation Content:</i>
+    text : TEXT NOT NULL
+    tags : VARCHAR[] DEFAULT ARRAY['anomaly']
+    --
+    created_at : TIMESTAMP DEFAULT NOW()
+    synced_to_grafana : BOOLEAN DEFAULT FALSE
+    --
+    <b>Indexes:</b>
+    idx_grafana_anomaly_id
+    idx_grafana_time
+    idx_grafana_dashboard_id
+    --
+    <b>Foreign Key:</b>
+    FK: anomaly_id → anomalies(anomaly_id)
+    ON DELETE CASCADE
+}
+
+' Database View
+entity "anomalies_with_rca\n<i>(Materialized View)</i>" as view {
+    <i>Columns from anomalies table</i>
+    anomaly_id
+    detected_at
+    service_name
+    severity
+    cpu_utilization
+    memory_utilization
+    system_load_1m
+    --
+    <i>Columns from rca_analyses table</i>
+    rca_id
+    rca_text
+    rca_summary
+    model_used
+    generated_at
+    --
+    <i>Join Condition:</i>
+    LEFT JOIN rca_analyses
+    ON anomalies.anomaly_id = rca_analyses.anomaly_id
+    --
+    <b>Refresh:</b> CONCURRENTLY
+}
+
+' Relationships
+anomalies ||--o{ rca : "1 anomaly\n→ 0..1 RCA"
+anomalies ||--o{ grafana_ann : "1 anomaly\n→ 0..1 annotation"
+anomalies ||--o{ view : "aggregates"
+rca ||--o{ view : "aggregates"
+
+' Database User and Permissions
+note right of anomalies
+    **Database:** anomaly_rca
+    **User:** grafana
+    **Password:** grafana123
+    **Permissions:**
+    - SELECT on all tables
+    - INSERT, UPDATE on anomalies
+    - INSERT on rca_analyses
+    - INSERT on grafana_annotations
+    - REFRESH on materialized view
+end note
+
+note right of view
+    **Purpose:**
+    Combines anomaly records
+    with their RCA analyses
+    for efficient querying
+    by Grafana dashboards.
+
+    **Used by:**
+    - Grafana table panel
+    - RCA chat interface
+    - API endpoints
+end note
+
+note bottom of rca
+    **RCA Generation Process:**
+    1. Anomaly detected → Insert into anomalies
+    2. Trigger RAG pipeline
+    3. Query ChromaDB for similar cases
+    4. Generate RCA via Perplexity API
+    5. Store RCA → Insert into rca_analyses
+    6. Create annotation → Insert into grafana_annotations
+    7. Refresh materialized view
+end note
+
+' Sample Data Statistics
+legend left
+    **Database Statistics:**
+    |= Table |= Approx. Rows |= Primary Use |
+    | anomalies | 122 | Anomaly records |
+    | rca_analyses | 38 | AI-generated RCAs |
+    | grafana_annotations | 38 | Grafana timeline markers |
+    | anomalies_with_rca (view) | 122 | Joined query results |
+
+    **Retention Policy:**
+    - Anomalies: 15 days (auto-cleanup)
+    - RCA Analyses: 15 days (cascade delete)
+    - Grafana Annotations: 15 days (cascade delete)
+
+    **Storage:**
+    - Total DB size: ~50 MB
+    - Indexes: ~15 MB
+    - JSONB fields: ~10 MB
+end legend
+
+@enduml

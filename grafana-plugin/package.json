@@ -1,0 +1,10 @@
+{
+  "name": "ai-insights-panel",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/module.ts",
+  "scripts": {
+    "build": "grafana-toolkit plugin:build",
+    "dev": "grafana-toolkit plugin:dev"
+  }
+}

@@ -1,0 +1,294 @@
+# Phase 5 Configuration
+# Real-Time Anomaly Detection & RAG Integration
+#
+# Author: Research Student (BITS Pilani)
+# Date: July 2, 2026
+# Phase: 5 - Real-Time Integration
+
+# Application Context (for tech-stack aware RCA)
+application:
+  name: "Microservices Monitoring Platform"
+  description: "Production monitoring system for containerized microservices"
+
+  # Technology Stack
+  tech_stack:
+    runtime: "Docker containerized services"
+    languages:
+      - Python 3.11
+      - Go (for Prometheus/node-exporter)
+    frameworks:
+      - Flask (REST API)
+      - FastAPI (async backend)
+    infrastructure:
+      - Docker Compose orchestration
+      - Prometheus (metrics collection)
+      - Grafana (visualization)
+      - Loki (log aggregation)
+      - ChromaDB (vector store)
+
+  # Monitored Services
+  services:
+    - name: flask-app
+      port: 8000
+      description: "Main Flask REST API handling customer requests"
+      technology: "Python Flask + WSGI"
+      common_issues:
+        - "WSGI worker pool exhaustion"
+        - "GIL contention under high concurrency"
+        - "Memory leaks in request handlers"
+        - "Slow database queries"
+
+    - name: fastapi-backend
+      port: 8001
+      description: "Async FastAPI backend for data processing"
+      technology: "Python FastAPI + Uvicorn"
+      common_issues:
+        - "Event loop blocking"
+        - "Async/await misuse"
+        - "Connection pool exhaustion"
+
+    - name: prometheus
+      port: 9090
+      description: "Metrics collection and time-series database"
+      technology: "Go-based TSDB"
+      common_issues:
+        - "High cardinality metrics"
+        - "Slow queries on large time ranges"
+        - "Storage retention issues"
+
+    - name: node-exporter
+      port: 9100
+      description: "System-level metrics exporter"
+      technology: "Go exporter"
+      common_issues:
+        - "Container resource limits"
+        - "Host filesystem access issues"
+
+  # Environment
+  environment:
+    type: "development"  # development, staging, production
+    containerized: true
+    orchestration: "docker-compose"
+    monitoring_stack: "Prometheus + Grafana + Loki"
+
+  # Common Operational Patterns
+  operational_context:
+    deployment_frequency: "Multiple times per day"
+    typical_load_patterns:
+      - "Low baseline (0-10 RPS)"
+      - "Traffic spikes during testing (50-100 RPS)"
+      - "Burst patterns from load tests"
+    resource_limits:
+      cpu_cores: 4
+      memory_gb: 16
+      container_limits: "No hard limits (development)"
+
+# Anomaly Detection Service
+anomaly_detection:
+  enabled: true
+  polling_interval: 30  # seconds - how often to check for anomalies
+  batch_size: 1  # process one sample at a time
+  rag_enabled: true  # Enable automatic RCA generation using RAG pipeline
+
+  # Model Configuration
+  model:
+    type: isolation_forest  # isolation_forest, one_class_svm, autoencoder
+    path: models/isolation_forest/isolation_forest_model.pkl
+    scaler_path: models/isolation_forest/scaler.pkl
+    threshold: -0.05  # anomaly score threshold (model-specific)
+
+  # Feature Engineering
+  features:
+    # 14 features in exact training order
+    order:
+      - node_cpu_seconds_total&cpu=0&mode=user
+      - node_cpu_seconds_total&cpu=0&mode=system
+      - node_cpu_seconds_total&cpu=0&mode=idle
+      - node_memory_MemTotal_bytes
+      - node_memory_MemAvailable_bytes
+      - node_memory_MemFree_bytes
+      - node_load1
+      - node_load5
+      - node_load15
+      - go_goroutines
+      - go_memstats_alloc_bytes
+      - go_gc_duration_seconds_sum
+      - cpu_utilization
+      - memory_utilization
+
+# Prometheus Integration
+prometheus:
+  enabled: true
+  url: http://localhost:9090  # Prometheus server URL
+  timeout: 10  # seconds
+
+  # Metrics to collect (must include features above)
+  metrics:
+    # Raw CPU metrics
+    - node_cpu_seconds_total
+    # Memory metrics
+    - node_memory_MemTotal_bytes
+    - node_memory_MemAvailable_bytes
+    - node_memory_MemFree_bytes
+    # Load metrics
+    - node_load1
+    - node_load5
+    - node_load15
+    # Go runtime metrics
+    - go_goroutines
+    - go_memstats_alloc_bytes
+    - go_gc_duration_seconds_sum
+
+# RAG Pipeline Integration
+rag:
+  enabled: true
+  auto_rca: true  # automatically generate RCA for detected anomalies
+  min_severity: high
+  # Similarity threshold for retrieval
+  similarity_threshold: 0.5  # 0-1, higher = more strict
+  num_similar: 3  # number of similar anomalies to retrieve
+
+  # Paths
+  vector_store: rag/vector_store
+  collection_name: anomaly_knowledge_base
+  embedding_model: all-MiniLM-L6-v2
+
+  # LLM Configuration
+  llm:
+    model: sonar  # Perplexity model
+    max_tokens: 1000
+    temperature: 0.3
+
+# Alerting Configuration
+alerting:
+  enabled: true
+
+  # Alert channels
+  channels:
+    slack: false  # disabled by default (requires webhook setup)
+    email: false  # disabled by default (requires SMTP setup)
+    console: true  # always print to console
+
+  # Slack Integration
+  slack:
+    webhook_url: ${SLACK_WEBHOOK_URL}  # from environment
+    channel: "#alerts-aiops"
+    username: "AIOps Bot"
+    mention_on_critical: "@oncall"
+
+  # Email Integration
+  email:
+    smtp_server: smtp.gmail.com
+    smtp_port: 587
+    smtp_use_tls: true
+    from_email: ${EMAIL_FROM}  # from environment
+    from_password: ${EMAIL_PASSWORD}  # from environment
+    to_emails:
+      - sre-team@company.com
+      - oncall@company.com
+
+  # Alert Thresholds
+  thresholds:
+    min_confidence: 0.3  # minimum anomaly confidence to alert
+    min_severity: medium  # low, medium, high, critical
+    rate_limit: 5  # max alerts per minute (prevent alert storm)
+
+# Knowledge Base Evolution
+knowledge_base:
+  enabled: true
+  auto_grow: true  # automatically add detected anomalies to KB
+
+  # Validation before adding to KB
+  validation:
+    require_human_approval: false  # true = SRE must approve before adding
+    min_confidence: 0.7  # only add high-confidence anomalies
+    avoid_duplicates: true  # check similarity before adding
+    duplicate_threshold: 0.9  # if similarity > 0.9, consider duplicate
+
+  # KB Maintenance
+  maintenance:
+    prune_enabled: false  # remove duplicates/low-quality entries
+    prune_interval: 86400  # seconds (24 hours)
+    max_kb_size: 1000  # maximum anomalies in KB
+
+# Monitoring & Metrics
+monitoring:
+  enabled: true
+  export_prometheus: true
+  prometheus_port: 8001  # port for metrics export
+
+  # Metrics to track
+  metrics:
+    - anomalies_detected_total
+    - detection_latency_seconds
+    - rca_generation_total
+    - rca_latency_seconds
+    - rca_quality_score
+    - api_calls_total
+    - api_cost_usd
+    - kb_size_total
+
+# Logging Configuration
+logging:
+  level: INFO  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+  # Log files
+  file:
+    enabled: true
+    path: logs/phase5_anomaly_detection.log
+    max_bytes: 10485760  # 10 MB
+    backup_count: 5
+
+  # Console output
+  console:
+    enabled: true
+    colorized: true
+
+# Performance Settings
+performance:
+  # Caching
+  cache:
+    enabled: true
+    rca_cache_ttl: 3600  # seconds (1 hour)
+    max_cache_size: 100  # max cached RCA results
+
+  # Async Processing
+  async_enabled: true
+  max_workers: 4  # number of async workers
+
+  # Rate Limiting
+  rate_limit:
+    max_detections_per_minute: 60
+    max_rca_per_minute: 20
+    max_api_calls_per_minute: 30
+
+# Development/Testing
+development:
+  mode: false  # true = development mode (skip some validations)
+  mock_prometheus: false  # use mock data instead of real Prometheus
+  mock_perplexity: false  # use mock RCA instead of API calls
+
+  # Simulation
+  simulate_anomalies: false  # inject fake anomalies for testing
+  simulation_rate: 0.1  # probability of anomaly (0-1)
+
+# Production Settings
+production:
+  # Health checks
+  health_check:
+    enabled: true
+    endpoint: /health
+    port: 8000
+
+  # Graceful shutdown
+  shutdown:
+    timeout: 30  # seconds to wait for pending operations
+    save_state: true  # save state on shutdown
+
+  # Error handling
+  error_handling:
+    retry_on_api_error: true
+    max_retries: 3
+    retry_delay: 5  # seconds
+    fallback_to_basic_alert: true  # if RAG fails, send basic alert

@@ -1,0 +1,14 @@
+{
+  "model": "Autoencoder",
+  "architecture": "14-10-7-10-14",
+  "total_parameters": 541,
+  "training": {
+    "epochs_run": 100,
+    "training_time_seconds": 33.32894682884216,
+    "final_train_loss": 0.3788719177246094,
+    "final_val_loss": 0.3112010955810547
+  },
+  "threshold": 0.43973000898825404,
+  "test_anomaly_rate": 0.050387596899224806,
+  "optimization": "Simpler architecture, higher dropout, more epochs, smaller batch for small dataset"
+}

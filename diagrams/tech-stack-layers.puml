@@ -1,0 +1,345 @@
+@startuml Technology Stack Layers
+!define RECTANGLE class
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam backgroundColor #FEFEFE
+skinparam package {
+    BackgroundColor<<presentation>> #E3F2FD
+    BorderColor<<presentation>> #1976D2
+    BackgroundColor<<application>> #F3E5F5
+    BorderColor<<application>> #7B1FA2
+    BackgroundColor<<ai>> #E8F5E9
+    BorderColor<<ai>> #2E7D32
+    BackgroundColor<<data>> #FFF3E0
+    BorderColor<<data>> #E65100
+    BackgroundColor<<infrastructure>> #FAFAFA
+    BorderColor<<infrastructure>> #424242
+}
+
+title Technology Stack - Layered Architecture
+
+package "Presentation Layer" <<presentation>> {
+    rectangle "Grafana 9.5.3" as grafana_tech
+    note right of grafana_tech
+        **Purpose:** Visualization & Monitoring
+        **Features:**
+        - Time-series panels
+        - Stat & Gauge widgets
+        - Table panels
+        - Text panels (markdown)
+        - Multi-datasource support
+        **Port:** 3000
+    end note
+
+    rectangle "HTML5/CSS3/JavaScript" as frontend_tech
+    note right of frontend_tech
+        **Components:**
+        - rca_chat.html (NL query UI)
+        - rca_viewer.html (RCA viewer)
+        - Modern dark theme
+        - Responsive design
+    end note
+
+    rectangle "Chart.js / Grafana Panels" as viz_tech
+    note right of viz_tech
+        **Visualization:**
+        - Time-series charts
+        - Anomaly markers
+        - Interactive legends
+        - Real-time updates
+    end note
+}
+
+package "Application Layer" <<application>> {
+    rectangle "FastAPI 0.109.0" as fastapi_tech
+    note right of fastapi_tech
+        **Services:**
+        - RCA Service (:8002)
+        - FastAPI Backend (:8001)
+        **Features:**
+        - Async/await support
+        - Pydantic validation
+        - OpenAPI/Swagger docs
+        - CORS middleware
+    end note
+
+    rectangle "Flask" as flask_tech
+    note right of flask_tech
+        **Service:** Sample Application (:8000)
+        **Features:**
+        - Lightweight web framework
+        - JSON structured logging
+        - Prometheus metrics exposure
+    end note
+
+    rectangle "Uvicorn 0.27.0" as uvicorn_tech
+    note right of uvicorn_tech
+        **Purpose:** ASGI server
+        **Features:**
+        - High-performance async
+        - HTTP/1.1 support
+        - WebSocket support
+    end note
+
+    rectangle "Python 3.11" as python_tech
+    note right of python_tech
+        **Core Language**
+        **Key Libraries:**
+        - asyncio (async)
+        - requests (HTTP)
+        - psycopg2 (PostgreSQL)
+        - dotenv (config)
+    end note
+}
+
+package "AI/ML Layer" <<ai>> {
+    rectangle "Scikit-learn 1.3.2" as sklearn_tech
+    note right of sklearn_tech
+        **Algorithms:**
+        - Isolation Forest
+        **Parameters:**
+        - n_estimators=100
+        - contamination=0.05
+        - random_state=42
+    end note
+
+    rectangle "ChromaDB (Embedded)" as chroma_tech
+    note right of chroma_tech
+        **Purpose:** Vector database (RAG)
+        **Features:**
+        - Sentence embeddings
+        - Cosine similarity search
+        - Persistent storage
+        **Model:** all-MiniLM-L6-v2
+    end note
+
+    rectangle "Perplexity API" as perplexity_tech
+    note right of perplexity_tech
+        **Model:** sonar
+        **Purpose:**
+        - Root cause analysis generation
+        - Natural language query processing
+        **Parameters:**
+        - max_tokens: 1000
+        - temperature: 0.3
+    end note
+
+    rectangle "Sentence Transformers" as transformers_tech
+    note right of transformers_tech
+        **Purpose:** Text embeddings
+        **Model:** all-MiniLM-L6-v2
+        **Embedding dim:** 384
+    end note
+
+    rectangle "Pandas 2.1.4" as pandas_tech
+    note right of pandas_tech
+        **Purpose:** Data manipulation
+        **Features:**
+        - DataFrame operations
+        - Time-series handling
+        - Feature engineering
+    end note
+
+    rectangle "NumPy 1.26.2" as numpy_tech
+    note right of numpy_tech
+        **Purpose:** Numerical computing
+        **Features:**
+        - Array operations
+        - Statistical functions
+    end note
+}
+
+package "Data Layer" <<data>> {
+    rectangle "PostgreSQL 15-alpine" as postgres_tech
+    note right of postgres_tech
+        **Database:** anomaly_rca
+        **Tables:**
+        - anomalies (base records)
+        - rca_analyses (AI insights)
+        - anomalies_with_rca (view)
+        **Port:** 5432
+    end note
+
+    rectangle "Prometheus TSDB" as prometheus_tech
+    note right of prometheus_tech
+        **Purpose:** Time-series metrics storage
+        **Features:**
+        - 15-day retention
+        - 15s scrape interval
+        - PromQL query language
+        **Port:** 9090
+    end note
+
+    rectangle "Loki 2.9.1" as loki_tech
+    note right of loki_tech
+        **Purpose:** Log aggregation
+        **Features:**
+        - LogQL query language
+        - Label-based indexing
+        - JSON log parsing
+        **Port:** 3100
+    end note
+
+    rectangle "ChromaDB Storage" as chroma_storage
+    note right of chroma_storage
+        **Storage:** SQLite + DuckDB
+        **Data:** Vector embeddings
+        **Persistence:** Local filesystem
+    end note
+}
+
+package "Monitoring Layer" <<data>> {
+    rectangle "Prometheus 2.x" as prom_monitor
+    note right of prom_monitor
+        **Exporters:**
+        - Node Exporter (:9100)
+        - Flask App (/metrics)
+        - FastAPI (/metrics)
+    end note
+
+    rectangle "Promtail 2.9.1" as promtail_tech
+    note right of promtail_tech
+        **Purpose:** Log shipper
+        **Features:**
+        - Tail log files
+        - Label extraction
+        - Push to Loki
+    end note
+
+    rectangle "Node Exporter" as nodeexp_tech
+    note right of nodeexp_tech
+        **Metrics:**
+        - CPU, Memory, Disk
+        - Network I/O
+        - System load
+        **Port:** 9100
+    end note
+}
+
+package "Infrastructure Layer" <<infrastructure>> {
+    rectangle "Docker 24.x" as docker_tech
+    note right of docker_tech
+        **Purpose:** Containerization
+        **Images:**
+        - prom/prometheus:latest
+        - grafana/grafana:9.5.3
+        - postgres:15-alpine
+        - grafana/loki:2.9.1
+        - Custom: flask-app, rca-service
+    end note
+
+    rectangle "Docker Compose" as compose_tech
+    note right of compose_tech
+        **Services:** 9 containers
+        **Networks:** Default bridge
+        **Volumes:**
+        - grafana-storage
+        - postgres-data
+        - loki-data
+        - app-logs
+    end note
+
+    rectangle "Linux (Ubuntu/Debian)" as linux_tech
+    note right of linux_tech
+        **Base OS:** Container host
+        **Features:**
+        - cgroups (resource limits)
+        - namespaces (isolation)
+    end note
+}
+
+' Layer dependencies
+grafana_tech -down-> fastapi_tech : REST API calls
+grafana_tech -down-> prometheus_tech : PromQL queries
+grafana_tech -down-> postgres_tech : SQL queries
+
+frontend_tech -down-> fastapi_tech : HTTP requests
+
+fastapi_tech -down-> sklearn_tech : Anomaly detection
+fastapi_tech -down-> chroma_tech : Vector search
+fastapi_tech -down-> perplexity_tech : RCA generation
+fastapi_tech -down-> pandas_tech : Data processing
+
+flask_tech -down-> prom_monitor : Expose metrics
+flask_tech -down-> promtail_tech : Write logs
+
+sklearn_tech -down-> numpy_tech : Array operations
+chroma_tech -down-> transformers_tech : Embeddings
+fastapi_tech -down-> postgres_tech : Store data
+
+prometheus_tech -down-> nodeexp_tech : Scrape metrics
+
+docker_tech -down-> linux_tech : Container runtime
+compose_tech -down-> docker_tech : Orchestration
+
+legend right
+    **Technology Stack Summary:**
+
+    **Presentation Tier:**
+    - Grafana 9.5.3 (visualization)
+    - HTML5/CSS3/JavaScript (web UI)
+
+    **Application Tier:**
+    - FastAPI 0.109.0 (async API framework)
+    - Flask (sample application)
+    - Uvicorn 0.27.0 (ASGI server)
+    - Python 3.11 (runtime)
+
+    **AI/ML Tier:**
+    - Scikit-learn 1.3.2 (Isolation Forest)
+    - ChromaDB (vector database)
+    - Perplexity API (sonar model)
+    - Sentence Transformers (embeddings)
+    - Pandas 2.1.4, NumPy 1.26.2
+
+    **Data Tier:**
+    - PostgreSQL 15 (relational DB)
+    - Prometheus (time-series DB)
+    - Loki 2.9.1 (log aggregation)
+
+    **Monitoring Tier:**
+    - Prometheus (metrics collection)
+    - Promtail 2.9.1 (log shipping)
+    - Node Exporter (system metrics)
+
+    **Infrastructure Tier:**
+    - Docker 24.x (containerization)
+    - Docker Compose (orchestration)
+    - Linux (host OS)
+
+    **Key Design Patterns:**
+    - Microservices architecture
+    - Asynchronous processing
+    - RAG (Retrieval-Augmented Generation)
+    - Time-series data storage
+    - Vector similarity search
+    - Containerized deployment
+end legend
+
+note top of grafana_tech
+    **User-Facing Layer**
+    Direct user interaction
+end note
+
+note top of fastapi_tech
+    **Business Logic Layer**
+    API endpoints & processing
+end note
+
+note top of sklearn_tech
+    **Intelligence Layer**
+    ML models & AI integration
+end note
+
+note top of postgres_tech
+    **Persistence Layer**
+    Durable data storage
+end note
+
+note top of docker_tech
+    **Platform Layer**
+    Container orchestration
+end note
+
+@enduml

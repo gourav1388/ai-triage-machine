@@ -1,0 +1,31 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install PostgreSQL client libraries
+RUN apt-get update && apt-get install -y \
+    libpq-dev \
+    gcc \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements
+COPY requirements-rca.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -r requirements-rca.txt
+
+# Copy application code
+COPY rca_storage_service.py .
+COPY rca_viewer.html .
+COPY rca_chat.html .
+
+# Expose port
+EXPOSE 8002
+
+# Health check
+HEALTHCHECK --interval=15s --timeout=5s --retries=3 \
+    CMD curl -f http://localhost:8002/health || exit 1
+
+# Run FastAPI server
+CMD ["uvicorn", "rca_storage_service:app", "--host", "0.0.0.0", "--port", "8002"]

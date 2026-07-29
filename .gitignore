@@ -1,0 +1,73 @@
+# Ignore Loki WAL and runtime data
+docker/loki/
+
+# Optional: ignore local Docker volumes for Grafana storage
+docker/grafana-storage/
+
+# Ignore large raw dataset files (too big for git)
+data/raw/**/*.zip
+data/raw/**/*.tar
+data/raw/**/*.tar.gz
+
+# Ignore temporary extracted files
+data/temp/
+
+# Keep only processed data and documentation
+!data/raw/**/*.pdf
+!data/raw/**/*.json
+!data/raw/**/*.md
+
+# Python cache and bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Environment variables and secrets
+.env
+.env.local
+.env.*.local
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Test and temporary files
+test_*.py
+tmp/
+temp/
+
+# Vector store binary data (regenerated from source)
+rag/vector_store/**/length.bin
+rag/vector_store/**/link_lists.bin
+rag/vector_store/**/data_level0.bin
+
+# Model artifacts (too large, can be regenerated)
+models/**/*.pkl
+models/**/*.joblib
+
+# Logs
+*.log
+logs/
+
+# OS specific
+.DS_Store
+Thumbs.db
+rag/vector_store/**/*.bin
+
+# Backup and temporary files
+backup_*.zip
+backup_*.txt
+*CORRECTED*.md
+=*
+
+# PowerPoint temporary files
+~$*.pptx
+~$*.docx
+
+# Build output directories
+out/

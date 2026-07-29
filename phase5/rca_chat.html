@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RCA Natural Language Query Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e1e1e 0%, #2d2d2d 100%);
+            color: #e0e0e0;
+            padding: 20px;
+            line-height: 1.6;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #252525;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 40px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff7043 0%, #ff5722 100%);
+            padding: 20px 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header .subtitle {
+            opacity: 0.9;
+            font-size: 13px;
+        }
+
+        .chat-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #1e1e1e;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message-bubble {
+            display: inline-block;
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+
+        .message.user .message-bubble {
+            background: #ff7043;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.assistant .message-bubble {
+            background: #2d2d2d;
+            color: #e0e0e0;
+            border-bottom-left-radius: 4px;
+            text-align: left;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-top: 4px;
+        }
+
+        .relevant-anomalies {
+            margin-top: 15px;
+            padding: 15px;
+            background: #1e1e1e;
+            border-radius: 8px;
+            border-left: 3px solid #66bb6a;
+        }
+
+        .relevant-anomalies h4 {
+            color: #66bb6a;
+            font-size: 13px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .anomaly-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #3d3d3d;
+            font-size: 13px;
+        }
+
+        .anomaly-item:last-child {
+            border-bottom: none;
+        }
+
+        .anomaly-id-link {
+            color: #ff7043;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .anomaly-id-link:hover {
+            text-decoration: underline;
+        }
+
+        .severity-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-left: 8px;
+        }
+
+        .severity-critical { background: #d32f2f; color: white; }
+        .severity-high { background: #ff7043; color: white; }
+        .severity-medium { background: #ffa726; color: #1e1e1e; }
+        .severity-low { background: #66bb6a; color: #1e1e1e; }
+
+        .input-area {
+            background: #2d2d2d;
+            padding: 20px;
+            border-top: 1px solid #3d3d3d;
+        }
+
+        .input-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 12px 18px;
+            background: #1e1e1e;
+            border: 1px solid #3d3d3d;
+            border-radius: 24px;
+            color: #e0e0e0;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-field:focus {
+            border-color: #ff7043;
+        }
+
+        .send-button {
+            padding: 12px 30px;
+            background: #ff7043;
+            color: white;
+            border: none;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .send-button:hover:not(:disabled) {
+            background: #ff5722;
+        }
+
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .examples {
+            padding: 10px 20px;
+            background: #2d2d2d;
+            border-bottom: 1px solid #3d3d3d;
+        }
+
+        .examples-title {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+
+        .example-chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .example-chip {
+            padding: 6px 12px;
+            background: #3d3d3d;
+            border-radius: 16px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .example-chip:hover {
+            background: #4d4d4d;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #3d3d3d;
+            border-top: 3px solid #ff7043;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #d32f2f;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 13px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1e1e1e;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #3d3d3d;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4d4d4d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💬 Natural Language Query Interface</h1>
+            <div class="subtitle">Ask questions about anomalies in plain English</div>
+        </div>
+
+        <div class="examples">
+            <div class="examples-title">Try asking:</div>
+            <div class="example-chips">
+                <div class="example-chip" onclick="setQuestion('What was the most recent anomaly?')">What was the most recent anomaly?</div>
+                <div class="example-chip" onclick="setQuestion('Show me critical anomalies in the last hour')">Show critical anomalies</div>
+                <div class="example-chip" onclick="setQuestion('Why did CPU spike?')">Why did CPU spike?</div>
+                <div class="example-chip" onclick="setQuestion('How many anomalies occurred today?')">How many anomalies today?</div>
+            </div>
+        </div>
+
+        <div class="chat-area" id="chatArea">
+            <div class="message assistant">
+                <div class="message-bubble">
+                    👋 Hello! I'm your AI assistant for anomaly analysis. Ask me anything about system anomalies, and I'll help you understand what's happening in your infrastructure.
+                </div>
+                <div class="message-time">Just now</div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <form class="input-form" id="queryForm" onsubmit="sendQuery(event)">
+                <input
+                    type="text"
+                    class="input-field"
+                    id="questionInput"
+                    placeholder="Ask a question about anomalies..."
+                    autocomplete="off"
+                    required
+                />
+                <button type="submit" class="send-button" id="sendButton">
+                    Send
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const chatArea = document.getElementById('chatArea');
+        const questionInput = document.getElementById('questionInput');
+        const sendButton = document.getElementById('sendButton');
+        const queryForm = document.getElementById('queryForm');
+
+        function setQuestion(question) {
+            questionInput.value = question;
+            questionInput.focus();
+        }
+
+        function addMessage(content, isUser = false, anomalies = null, queryTime = null) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'assistant'}`;
+
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = 'message-bubble';
+
+            if (isUser) {
+                bubbleDiv.textContent = content;
+            } else {
+                bubbleDiv.innerHTML = content.replace(/\n/g, '<br>');
+
+                // Add relevant anomalies if provided
+                if (anomalies && anomalies.length > 0) {
+                    const anomaliesDiv = document.createElement('div');
+                    anomaliesDiv.className = 'relevant-anomalies';
+                    anomaliesDiv.innerHTML = '<h4>📊 Relevant Anomalies</h4>';
+
+                    anomalies.forEach(anomaly => {
+                        const item = document.createElement('div');
+                        item.className = 'anomaly-item';
+                        item.innerHTML = `
+                            <a href="http://localhost:8002/rca/view?anomaly_id=${anomaly.anomaly_id}"
+                               target="_blank"
+                               class="anomaly-id-link">${anomaly.anomaly_id}</a>
+                            <span class="severity-badge severity-${anomaly.severity}">${anomaly.severity}</span>
+                            <br>
+                            <span style="font-size: 12px; opacity: 0.7;">
+                                CPU: ${anomaly.cpu?.toFixed(1)}%, Memory: ${anomaly.memory?.toFixed(1)}%
+                            </span>
+                        `;
+                        anomaliesDiv.appendChild(item);
+                    });
+
+                    bubbleDiv.appendChild(anomaliesDiv);
+                }
+            }
+
+            const timeDiv = document.createElement('div');
+            timeDiv.className = 'message-time';
+            const now = new Date();
+            timeDiv.textContent = `${now.toLocaleTimeString()}${queryTime ? ` (${queryTime}s)` : ''}`;
+
+            messageDiv.appendChild(bubbleDiv);
+            messageDiv.appendChild(timeDiv);
+            chatArea.appendChild(messageDiv);
+
+            // Scroll to bottom
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function addLoadingMessage() {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message assistant';
+            messageDiv.id = 'loadingMessage';
+
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = 'message-bubble';
+            bubbleDiv.innerHTML = '<div class="loading"><div class="spinner"></div><div style="margin-top: 10px; font-size: 13px;">Thinking...</div></div>';
+
+            messageDiv.appendChild(bubbleDiv);
+            chatArea.appendChild(messageDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function removeLoadingMessage() {
+            const loadingMsg = document.getElementById('loadingMessage');
+            if (loadingMsg) {
+                loadingMsg.remove();
+            }
+        }
+
+        async function sendQuery(event) {
+            event.preventDefault();
+
+            const question = questionInput.value.trim();
+            if (!question) return;
+
+            // Add user message
+            addMessage(question, true);
+
+            // Clear input
+            questionInput.value = '';
+
+            // Disable send button
+            sendButton.disabled = true;
+            sendButton.textContent = 'Sending...';
+
+            // Add loading message
+            addLoadingMessage();
+
+            try {
+                const response = await fetch('http://localhost:8002/api/query', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        question: question,
+                        context_hours: 24
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+
+                // Remove loading message
+                removeLoadingMessage();
+
+                // Add assistant response
+                addMessage(data.answer, false, data.relevant_anomalies, data.query_time_seconds);
+
+            } catch (error) {
+                removeLoadingMessage();
+                addMessage(`❌ Error: ${error.message}. Make sure the RCA service is running on port 8002.`, false);
+            } finally {
+                // Re-enable send button
+                sendButton.disabled = false;
+                sendButton.textContent = 'Send';
+                questionInput.focus();
+            }
+        }
+
+        // Focus input on load
+        questionInput.focus();
+    </script>
+</body>
+</html>

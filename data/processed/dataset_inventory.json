@@ -1,0 +1,25 @@
+{
+  "processing_timestamp": "2026-06-16T00:43:20+05:30",
+  "datasets": {
+    "lo2_microservice": {
+      "raw_archive": "lo2-sample.zip",
+      "raw_size_mb": 1020,
+      "status": "extracted"
+    },
+    "loghub": {
+      "total_archives": 19,
+      "processed_archives": 6,
+      "status": "extracted"
+    },
+    "microsoft_cloud": {
+      "raw_archive": "cloud-monitoring-dataset-master.zip",
+      "raw_size_mb": 1,
+      "status": "extracted"
+    }
+  },
+  "storage_summary": {
+    "total_raw_size_mb": 6742,
+    "total_processed_size_mb": 1,
+    "total_temp_size_mb": 21580
+  }
+}

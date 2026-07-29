@@ -1,0 +1,33 @@
+{
+  "timestamp": "2026-06-16T01:33:09.741329",
+  "metrics": {
+    "total_rows": 1720,
+    "total_columns": 17,
+    "numeric_features": 15,
+    "files_processed": 10
+  },
+  "logs": {
+    "total_entries": 10000,
+    "error_count": 314,
+    "warning_count": 0,
+    "services": 2
+  },
+  "unified": {
+    "metrics_splits": {
+      "train_size": 1204,
+      "val_size": 258,
+      "test_size": 258,
+      "train_file": "data\\processed\\unified\\metrics_train.csv",
+      "val_file": "data\\processed\\unified\\metrics_val.csv",
+      "test_file": "data\\processed\\unified\\metrics_test.csv"
+    },
+    "logs_splits": {
+      "train_size": 7000,
+      "val_size": 1500,
+      "test_size": 1500,
+      "train_file": "data\\processed\\unified\\logs_train.csv",
+      "val_file": "data\\processed\\unified\\logs_val.csv",
+      "test_file": "data\\processed\\unified\\logs_test.csv"
+    }
+  }
+}

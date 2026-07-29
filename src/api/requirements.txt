@@ -1,0 +1,29 @@
+
+# Core framework
+fastapi
+uvicorn[standard]
+pydantic
+
+# Data & ML (pin versions required by pyfume)
+numpy==1.24.4
+pandas==1.5.3
+scipy==1.10.1
+joblib
+scikit-learn
+sentence-transformers
+chromadb
+openai
+torch
+tensorflow
+
+# Monitoring + utilities
+prometheus-api-client
+python-dateutil
+flask
+prometheus_client
+gunicorn
+
+# Pin requests and clyent to satisfy conda-repo-cli
+requests==2.31.0
+clyent==1.2.1
+

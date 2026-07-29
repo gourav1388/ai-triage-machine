@@ -1,0 +1,216 @@
+@startuml System Architecture
+!define RECTANGLE class
+
+skinparam componentStyle rectangle
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam backgroundColor #FEFEFE
+skinparam component {
+    BackgroundColor<<prometheus>> #E6522C
+    BorderColor<<prometheus>> #CC4A24
+    BackgroundColor<<grafana>> #F46800
+    BorderColor<<grafana>> #E05F00
+    BackgroundColor<<postgres>> #336791
+    BorderColor<<postgres>> #2B5678
+    BackgroundColor<<python>> #3776AB
+    BorderColor<<python>> #2E6390
+    BackgroundColor<<loki>> #00A3D9
+    BorderColor<<loki>> #0090BE
+    BackgroundColor<<ai>> #10A37F
+    BorderColor<<ai>> #0E8F6F
+}
+
+title Generative AI Performance Engineering - System Architecture
+
+package "Monitoring Layer" {
+    component "Prometheus\n:9090" as prom <<prometheus>>
+    note right of prom
+        **Tech Stack:**
+        - Time-series DB
+        - Metrics collection
+        - PromQL queries
+    end note
+
+    component "Node Exporter\n:9100" as nodeexp <<prometheus>>
+    note right of nodeexp
+        **Metrics:**
+        - CPU utilization
+        - Memory usage
+        - System load
+        - Disk I/O
+    end note
+
+    component "Loki\n:3100" as loki <<loki>>
+    note right of loki
+        **Tech Stack:**
+        - Log aggregation
+        - LogQL queries
+    end note
+
+    component "Promtail" as promtail <<loki>>
+    note right of promtail
+        **Purpose:**
+        - Log shipper
+        - Tail application logs
+    end note
+}
+
+package "Visualization Layer" {
+    component "Grafana\n:3000" as grafana <<grafana>>
+    note right of grafana
+        **Tech Stack:**
+        - Dashboard engine
+        - Data source: Prometheus
+        - Data source: PostgreSQL
+        - Panels: Time series,
+          Stat, Gauge, Table
+    end note
+}
+
+package "Application Layer" {
+    component "Flask App\n:8000" as flask <<python>>
+    note right of flask
+        **Tech Stack:**
+        - Flask framework
+        - Sample application
+        - Structured logging
+    end note
+
+    component "FastAPI Backend\n:8001" as fastapi <<python>>
+    note right of fastapi
+        **Tech Stack:**
+        - FastAPI framework
+        - Uvicorn server
+        - Async endpoints
+    end note
+}
+
+package "AI/ML Layer" {
+    component "RCA Service\n:8002" as rca <<ai>>
+    note right of rca
+        **Tech Stack:**
+        - FastAPI
+        - Isolation Forest
+        - RAG (Chroma)
+        - Perplexity API
+
+        **Endpoints:**
+        - /anomalies (detect)
+        - /rca (analyze)
+        - /api/query (NL chat)
+        - /chat (UI)
+    end note
+
+    component "Anomaly Detection" as anomaly <<ai>>
+    note left of anomaly
+        **Algorithm:**
+        - Isolation Forest
+        - Features: CPU, Memory,
+          Load, Request Rate
+        - Contamination: 0.05
+    end note
+
+    component "RAG System" as rag <<ai>>
+    note left of rag
+        **Tech Stack:**
+        - ChromaDB
+        - Sentence Transformers
+        - Vector similarity
+    end note
+
+    component "Perplexity AI" as perplexity <<ai>>
+    note left of perplexity
+        **Model:** sonar
+        **Purpose:**
+        - Root cause analysis
+        - NL query interface
+    end note
+}
+
+package "Data Layer" {
+    database "PostgreSQL\n:5432" as postgres <<postgres>>
+    note right of postgres
+        **Schema:**
+        - anomalies table
+        - rca_analyses table
+        - anomalies_with_rca view
+
+        **User:** grafana
+        **DB:** anomaly_rca
+    end note
+
+    storage "Application Logs\n/app/logs" as logs
+    note right of logs
+        **Format:**
+        - JSON structured logs
+        - Shared volume
+    end note
+}
+
+' Metric Collection Flow
+nodeexp -down-> prom : **Scrape metrics**\nevery 15s
+flask -up-> prom : **Expose /metrics**
+fastapi -up-> prom : **Expose /metrics**
+
+' Log Collection Flow
+flask -down-> logs : **Write logs**
+promtail -up-> logs : **Tail logs**
+promtail -right-> loki : **Ship logs**
+
+' Visualization Flow
+grafana -down-> prom : **Query metrics**\nPromQL
+grafana -down-> postgres : **Query anomalies**\nSQL
+
+' Anomaly Detection Flow
+rca <-down-> prom : **Fetch metrics**\nfor anomaly detection
+anomaly -up-> rca : **Embedded in\nRCA service**
+rca -down-> postgres : **Store anomalies\n& RCA analyses**
+
+' RAG Flow
+rag -up-> rca : **Retrieve context**\nfor RCA generation
+rca -right-> perplexity : **Generate RCA**\nvia API
+
+' Natural Language Query Flow
+grafana -right-> rca : **User clicks\nchat link**
+rca -left-> postgres : **Fetch anomaly\ncontext**
+rca -right-> perplexity : **Process NL\nquery**
+
+' User Interactions
+actor User as user
+user -down-> grafana : **View dashboards**\nhttp://localhost:3000
+user -down-> rca : **Chat interface**\nhttp://localhost:8002/chat
+user -down-> flask : **Generate load**\nhttp://localhost:8000
+
+note bottom of postgres
+    **Data Persistence:**
+    - Anomaly records with full metrics
+    - RCA analyses with AI-generated insights
+    - Session summaries for context
+    - Indexed by timestamp, severity
+end note
+
+note bottom of prom
+    **Retention:**
+    - 15 days (default)
+    - 15s scrape interval
+    - Stores all time-series metrics
+end note
+
+legend right
+    **Technology Stack Summary:**
+    |= Component |= Technology |= Port |
+    | Monitoring | Prometheus | 9090 |
+    | Metrics Exporter | Node Exporter | 9100 |
+    | Logs | Loki | 3100 |
+    | Log Shipper | Promtail | - |
+    | Visualization | Grafana | 3000 |
+    | Sample App | Flask | 8000 |
+    | API Backend | FastAPI | 8001 |
+    | RCA/AI Service | FastAPI + ML | 8002 |
+    | Database | PostgreSQL 15 | 5432 |
+    | AI Model | Perplexity (sonar) | API |
+    | Vector DB | ChromaDB | Embedded |
+    | Container | Docker Compose | - |
+end legend
+
+@enduml

@@ -1,0 +1,295 @@
+@startuml Component Interaction Sequence
+!define RECTANGLE class
+
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+skinparam backgroundColor #FEFEFE
+
+title Component Interaction: Anomaly Detection & RCA Generation Flow
+
+actor "Load Generator" as loadgen
+participant "Flask App\n:8000" as flask
+participant "Node Exporter\n:9100" as nodeexp
+participant "Prometheus\n:9090" as prom
+participant "Promtail" as promtail
+participant "Loki\n:3100" as loki
+participant "RCA Service\n:8002" as rca
+participant "PostgreSQL\n:5432" as postgres
+participant "ChromaDB\n(Embedded)" as chroma
+participant "Perplexity API" as perplexity
+participant "Grafana\n:3000" as grafana
+actor "User" as user
+
+== Phase 1: Metric & Log Collection ==
+
+loadgen -> flask: POST /process\n{"data": "load test"}
+activate flask
+flask -> flask: Process request
+flask -> flask: Write JSON log\nto /app/logs/app.log
+note right
+    Log format:
+    {
+      "timestamp": "2026-07-30T10:30:00Z",
+      "level": "INFO",
+      "message": "Request processed",
+      "duration_ms": 45
+    }
+end note
+flask --> loadgen: 200 OK\n{"status": "processed"}
+deactivate flask
+
+promtail -> flask: Tail /app/logs/app.log
+activate promtail
+promtail -> loki: POST /loki/api/v1/push\nShip logs with labels
+note right
+    Labels:
+    {job="flask-app", level="INFO"}
+end note
+deactivate promtail
+
+prom -> nodeexp: GET /metrics\n(every 15s)
+activate nodeexp
+nodeexp --> prom: node_cpu_seconds_total{...}\nnode_memory_MemAvailable_bytes{...}\nnode_load1{...}
+deactivate nodeexp
+
+prom -> flask: GET /metrics\n(every 15s)
+activate flask
+flask --> prom: flask_http_request_duration_seconds{...}\nflask_http_request_total{...}
+deactivate flask
+
+== Phase 2: Anomaly Detection (Every 60s) ==
+
+rca -> rca: Scheduled job triggers
+activate rca #FFCCCC
+
+rca -> prom: POST /api/v1/query\nPromQL: avg(rate(node_cpu_seconds_total[1m]))
+activate prom
+prom --> rca: {"data": {"result": [{"value": [1673780400, "0.85"]}]}}
+deactivate prom
+
+rca -> prom: POST /api/v1/query\nPromQL: node_memory_MemAvailable_bytes
+activate prom
+prom --> rca: {"data": {"result": [{"value": [1673780400, "2147483648"]}]}}
+deactivate prom
+
+rca -> prom: POST /api/v1/query\nPromQL: node_load1
+activate prom
+prom --> rca: {"data": {"result": [{"value": [1673780400, "4.5"]}]}}
+deactivate prom
+
+rca -> prom: POST /api/v1/query\nPromQL: rate(flask_http_request_total[1m])
+activate prom
+prom --> rca: {"data": {"result": [{"value": [1673780400, "150"]}]}}
+deactivate prom
+
+rca -> rca: Feature engineering\n(5 features extracted)
+note right
+    Features:
+    - cpu_utilization: 85%
+    - memory_utilization: 78%
+    - system_load_1m: 4.5
+    - request_rate: 150 req/s
+    - avg_response_time: 0.12s
+end note
+
+rca -> rca: Run Isolation Forest model\nmodel.predict(features)
+note right
+    Model decision:
+    anomaly_score = -1
+    (Anomaly detected!)
+end note
+
+alt Anomaly Detected
+    rca -> postgres: POST /api/anomalies\nINSERT INTO anomalies\n(detected_at, service_name, severity, ...)
+    activate postgres
+    postgres --> rca: {"anomaly_id": "anom_20260115_103000_ABC123"}
+    deactivate postgres
+
+    == Phase 3: RAG-Enhanced RCA Generation ==
+
+    rca -> rca: Trigger RCA generation\nfor anomaly_id
+    note right
+        POST /rca
+        {
+          "anomaly_id": "anom_...",
+          "service_name": "flask-app",
+          "detected_at": "2026-07-30T10:30:00Z"
+        }
+    end note
+
+    rca -> chroma: Query similar anomalies\nquery_texts=[anomaly_description]\nn_results=5
+    activate chroma
+    note right
+        Vector search using
+        sentence-transformers
+        embedding model
+    end note
+    chroma --> rca: [similar_anomaly_1, ..., similar_anomaly_5]\nwith distances
+    deactivate chroma
+
+    rca -> prom: POST /api/v1/query_range\nquery_range(±5 minutes around anomaly)
+    activate prom
+    note right
+        Fetch time-series context:
+        - CPU trend
+        - Memory trend
+        - Load trend
+        - Request rate trend
+    end note
+    prom --> rca: Time-series data\n[{timestamp, value}, ...]
+    deactivate prom
+
+    rca -> loki: GET /loki/api/v1/query_range\n{query='{job="flask-app"}', start, end}
+    activate loki
+    loki --> rca: Log entries around anomaly\n(errors, warnings)
+    deactivate loki
+
+    rca -> rca: Build comprehensive context
+    note right
+        Context includes:
+        1. Current metrics (5 features)
+        2. Historical trend (±5 min)
+        3. Similar past anomalies (RAG)
+        4. Application logs (filtered)
+        5. System topology
+    end note
+
+    rca -> perplexity: POST /chat/completions\n{"model": "sonar", "messages": [...]}
+    activate perplexity
+    note right
+        Request:
+        {
+          "model": "sonar",
+          "messages": [
+            {"role": "system", "content": "context..."},
+            {"role": "user", "content": "Analyze..."}
+          ],
+          "max_tokens": 1000,
+          "temperature": 0.3
+        }
+    end note
+    perplexity --> rca: {"choices": [{"message": {"content": "RCA analysis..."}}]}
+    deactivate perplexity
+
+    rca -> postgres: INSERT INTO rca_analyses\n(anomaly_id, rca_text, rca_summary, ...)
+    activate postgres
+    postgres --> rca: RCA stored successfully
+    deactivate postgres
+
+    rca -> chroma: Add new anomaly to vector DB\nadd(documents=[...], embeddings=[...])
+    activate chroma
+    note right
+        Store for future RAG:
+        - Anomaly description
+        - RCA summary
+        - Embedding vector
+    end note
+    chroma --> rca: Added to collection
+    deactivate chroma
+
+end
+
+deactivate rca
+
+== Phase 4: User Visualization ==
+
+user -> grafana: Open dashboard\nhttp://localhost:3000
+activate grafana
+
+grafana -> prom: Query metrics\nPromQL queries for panels
+activate prom
+prom --> grafana: Time-series data
+deactivate prom
+
+grafana -> postgres: SELECT * FROM anomalies_with_rca\nORDER BY detected_at DESC
+activate postgres
+postgres --> grafana: Anomaly records with RCA
+deactivate postgres
+
+grafana --> user: Display dashboard\n(metrics + anomaly table)
+deactivate grafana
+
+== Phase 5: Natural Language Query ==
+
+user -> grafana: Click "Open Chat" link
+user -> rca: GET /chat\nhttp://localhost:8002/chat
+activate rca
+rca --> user: Serve rca_chat.html
+deactivate rca
+
+user -> rca: POST /api/query\n{"question": "What was the most recent anomaly?", "context_hours": 24}
+activate rca #CCFFCC
+
+rca -> postgres: SELECT * FROM anomalies_with_rca\nWHERE detected_at >= NOW() - INTERVAL '24 hours'\nORDER BY detected_at DESC LIMIT 20
+activate postgres
+postgres --> rca: Recent anomalies with RCA summaries
+deactivate postgres
+
+rca -> rca: Build context for NL query
+note right
+    Context:
+    "You are analyzing system anomalies.
+    Recent anomalies:
+    1. anom_...: CPU spike (85%), RCA: ...
+    2. anom_...: Memory leak (78%), RCA: ..."
+end note
+
+rca -> perplexity: POST /chat/completions\n{"model": "sonar", "messages": [...]}
+activate perplexity
+note right
+    Messages:
+    [
+      {"role": "system", "content": "context"},
+      {"role": "user", "content": "question"}
+    ]
+end note
+perplexity --> rca: AI-generated answer with references
+deactivate perplexity
+
+rca --> user: {"answer": "...", "relevant_anomalies": [...]}
+note right
+    Response:
+    {
+      "answer": "The most recent anomaly was...",
+      "relevant_anomalies": [
+        {"anomaly_id": "...", "severity": "critical", ...}
+      ],
+      "query_time_seconds": 1.23
+    }
+end note
+deactivate rca
+
+user -> user: Click anomaly link\nin chat response
+
+user -> grafana: Navigate to anomaly\nin Grafana dashboard
+activate grafana
+grafana --> user: Show anomaly details + RCA
+deactivate grafana
+
+legend right
+    **API Endpoints Summary:**
+    |= Service |= Endpoint |= Method |= Purpose |
+    | Flask App | /process | POST | Handle user requests |
+    | Flask App | /metrics | GET | Prometheus metrics |
+    | Node Exporter | /metrics | GET | System metrics |
+    | Prometheus | /api/v1/query | POST | Instant query |
+    | Prometheus | /api/v1/query_range | POST | Range query |
+    | Loki | /loki/api/v1/push | POST | Ingest logs |
+    | Loki | /loki/api/v1/query_range | GET | Query logs |
+    | RCA Service | /anomalies | POST | Detect anomalies |
+    | RCA Service | /rca | POST | Generate RCA |
+    | RCA Service | /api/query | POST | NL query |
+    | RCA Service | /chat | GET | Chat UI |
+    | PostgreSQL | - | SQL | Store/query data |
+    | ChromaDB | add/query | - | Vector operations |
+    | Perplexity | /chat/completions | POST | AI inference |
+
+    **Communication Protocols:**
+    - HTTP/REST for all service communication
+    - PromQL for Prometheus queries
+    - LogQL for Loki queries
+    - SQL for PostgreSQL queries
+    - gRPC for ChromaDB (internal)
+end legend
+
+@enduml

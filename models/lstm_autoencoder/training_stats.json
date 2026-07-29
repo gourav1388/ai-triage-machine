@@ -1,0 +1,51 @@
+{
+  "timestamp": "2026-11-26T17:03:33.895602",
+  "config": {
+    "max_words": 5000,
+    "max_len": 100,
+    "vocab_size": 3945,
+    "embedding_dim": 128,
+    "lstm_units": 128,
+    "optimizer": "Adam",
+    "learning_rate": 0.001
+  },
+  "data_info": {
+    "train_samples": 7000,
+    "val_samples": 1500,
+    "test_samples": 1500,
+    "train_anomaly_rate": 0.03328571428571429,
+    "val_anomaly_rate": 0.02266666666666667,
+    "test_anomaly_rate": 0.03133333333333333
+  },
+  "training": {
+    "epochs_run": 17,
+    "final_train_loss": 0.3854348957538605,
+    "final_val_loss": 0.9031084179878235,
+    "best_val_loss": 0.8866102695465088,
+    "best_epoch": 12
+  },
+  "evaluation": {
+    "threshold": {
+      "value": 186.84109999999583,
+      "percentile": 95
+    },
+    "test_metrics": {
+      "accuracy": 0.9686666666666667,
+      "precision": 0.5,
+      "recall": 0.02127659574468085,
+      "f1_score": 0.04081632653061224,
+      "confusion_matrix": [
+        [
+          1452,
+          1
+        ],
+        [
+          46,
+          1
+        ]
+      ],
+      "roc_auc": 0.6837211345565302,
+      "pr_auc": 0.09034421972490965
+    }
+  }
+}

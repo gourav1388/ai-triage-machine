@@ -1,0 +1,23 @@
+{
+  "query": "High CPU usage (mean: 88%, max: 94%) and high memory usage (mean: 81%, max: 89%).\n    Service is experiencing elevated error rates (3.2%) and slow response times.\n    Request rate has spiked from 50 req/s to 120 req/s.",
+  "retrieved_anomalies": {
+    "count": 1,
+    "ids": [
+      "seed_001_traffic_spike"
+    ],
+    "similarities": [
+      0.5963197153248758
+    ]
+  },
+  "rca": "1. **Root Cause Analysis**: The current anomaly\u2014high CPU (mean 88%, max 94%) and memory usage (mean 81%, max 89%) alongside elevated error rates (3.2%) and slow responses\u2014coincides with a spike in request rate from 50 to 120 req/s. This pattern closely matches the past incident (seed_001_traffic_spike) where a traffic surge caused resource exhaustion and inefficient queries led to CPU spikes. The most likely root cause is a **traffic spike exceeding service capacity combined with inefficient or unoptimized query handling**, causing resource saturation and degraded performance.\n\n2. **Impact Assessment**: The elevated CPU and memory usage can lead to increased latency and error rates, directly impacting user experience and potentially causing service unavailability or timeouts. This can reduce customer satisfaction, increase churn, and affect business revenue, especially if the service is critical for authentication or transaction processing.\n\n3. **Recommended Actions**:\n   - **Scale up application instances** immediately to handle increased load (e.g., increase from current instance count to match or exceed the previous incident\u2019s scale-up).\n   - **Optimize database queries and caching mechanisms** to reduce CPU load.\n   - **Implement rate limiting or traffic shaping** temporarily to protect system stability.\n   - **Monitor system metrics closely** to validate improvements and detect further anomalies.\n\n4. **Prevention Strategy**:\n   - **Capacity planning and autoscaling** based on traffic forecasts and real-time load.\n   - **Continuous query optimization and caching improvements** to reduce CPU overhead.\n   - **Implement proactive monitoring and alerting** on key metrics (CPU, memory, error rates, request rates) with thresholds to trigger early mitigation.\n   - **Load testing and chaos engineering** to validate system behavior under traffic spikes.\n   - **Incident postmortem and knowledge sharing** to refine operational playbooks and prevent recurrence.\n\nThis analysis leverages the similarity to the prior incident where traffic spikes and inefficient queries were the root causes, applying proven resolutions such as scaling and query optimization to the current anomaly[1].",
+  "metadata": {
+    "model": "sonar",
+    "generation_time": 8.913065910339355,
+    "usage": {
+      "prompt_tokens": 359,
+      "completion_tokens": 419,
+      "total_tokens": 778
+    },
+    "timestamp": "2026-07-10T15:11:08.512050"
+  }
+}

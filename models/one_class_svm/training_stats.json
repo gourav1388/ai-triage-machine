@@ -1,0 +1,11 @@
+{
+  "model": "One-Class SVM",
+  "training_time_seconds": 0.009092330932617188,
+  "test_anomaly_rate": 0.062015503875969,
+  "hyperparameters": {
+    "kernel": "rbf",
+    "gamma": "scale",
+    "nu": 0.05
+  },
+  "optimization": "Using gamma=scale for standardized data"
+}

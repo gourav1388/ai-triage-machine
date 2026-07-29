@@ -1,0 +1,10 @@
+{
+  "model_name": "all-MiniLM-L6-v2",
+  "embedding_dim": 384,
+  "num_contexts": 10,
+  "embedding_shape": [
+    10,
+    384
+  ],
+  "created_at": "2026-07-02 16:45:36"
+}

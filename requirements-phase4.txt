@@ -1,0 +1,68 @@
+# Phase 4 & 5: RAG + LLM Integration Dependencies
+# Install with: pip install -r requirements-phase4.txt
+# Last updated: July 10, 2026 - Tested and verified working
+# Environment: genai-phase4-fixed (Python 3.11, Windows)
+
+# Core ML/AI Packages
+# ====================
+
+# Vector Database
+chromadb==0.4.18
+
+# Embeddings
+sentence-transformers==2.2.2
+
+# LLM API
+openai==2.9.0  # Perplexity API uses OpenAI-compatible interface
+requests==2.32.5
+
+# PyTorch (CPU version for Windows - required by sentence-transformers)
+torch==2.9.1  # CPU-only version
+torchvision==0.24.1  # Compatible with torch 2.9.1
+
+# Machine Learning
+scikit-learn==1.8.0  # For Isolation Forest anomaly detection
+
+# Configuration & Utilities
+# ==========================
+
+python-dotenv==1.0.0
+tqdm==4.67.1
+pyyaml==6.0.3
+
+# Data Processing
+# ===============
+
+numpy==1.24.3  # CRITICAL: Do not upgrade to 2.x (breaks onnxruntime compatibility)
+pandas==2.0.3
+
+# Visualization (Optional)
+# ========================
+
+matplotlib==3.10.3
+seaborn==0.13.2
+
+# Dependencies Auto-Installed by Sentence-Transformers and ChromaDB
+# ==================================================================
+# These versions are verified compatible - DO NOT upgrade without testing!
+
+transformers==4.31.0  # Compatible with sentence-transformers 2.2.2
+huggingface-hub==0.19.4  # Within range: >=0.14.1,<0.20.0
+tokenizers==0.13.3  # Within range: >=0.11.1,<0.14
+onnxruntime==1.15.0  # Required by chromadb (1.14.1 not available for Python 3.11)
+
+# Installation Notes:
+# ===================
+# 1. Always use --no-user flag to install in conda environment:
+#    pip install -r requirements-phase4.txt --no-user
+#
+# 2. If numpy gets upgraded during installation, downgrade it back:
+#    pip install numpy==1.24.3 --force-reinstall --no-user
+#
+# 3. Verify packages are in conda environment, not user directory:
+#    pip show torch  # Should show: Location: C:\Users\...\conda\envs\genai-phase4-fixed\Lib\site-packages
+#
+# 4. Key compatibility constraints:
+#    - numpy must be 1.24.x (not 2.x) for onnxruntime
+#    - transformers must be 4.31.0 for sentence-transformers 2.2.2
+#    - onnxruntime 1.15.0 is minimum for Python 3.11 on Windows

@@ -1,0 +1,187 @@
+@startuml RAG Pipeline for Root Cause Analysis
+
+!define RECTANGLE class
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam backgroundColor #FEFEFE
+skinparam rectangle {
+    BackgroundColor<<input>> #E3F2FD
+    BorderColor<<input>> #1976D2
+    BackgroundColor<<process>> #FFF3E0
+    BorderColor<<process>> #F57C00
+    BackgroundColor<<ai>> #E8F5E9
+    BorderColor<<ai>> #388E3C
+    BackgroundColor<<output>> #F3E5F5
+    BorderColor<<output>> #7B1FA2
+}
+
+title RAG Pipeline Architecture for Intelligent Root Cause Analysis
+
+rectangle "1. Anomaly Detection" as step1 <<input>> {
+    rectangle "Isolation Forest\nModel" as model
+    rectangle "Anomaly\nDetected" as anomaly
+}
+
+rectangle "2. Context Extraction" as step2 <<process>> {
+    rectangle "Current Metrics" as metrics {
+        - CPU: 87%
+        - Memory: 82%
+        - Load: 4.8
+        - Requests: 150/s
+    }
+
+    rectangle "Historical Data" as historical {
+        - Trend (±5 min)
+        - Previous values
+        - Rate of change
+    }
+
+    rectangle "Application Logs" as logs {
+        - Error messages
+        - Warning logs
+        - Stack traces
+    }
+}
+
+rectangle "3. RAG Retrieval" as step3 <<ai>> {
+    rectangle "Generate Embedding" as embed {
+        Model: all-MiniLM-L6-v2
+        Dimensions: 384
+    }
+
+    rectangle "Vector Search" as search {
+        Database: ChromaDB
+        Query: Top K=5
+        Metric: Cosine Similarity
+    }
+
+    rectangle "Similar Cases" as similar {
+        Case 1: CPU spike (0.92)
+        Case 2: Memory leak (0.87)
+        Case 3: Load issue (0.81)
+    }
+}
+
+rectangle "4. Prompt Construction" as step4 <<process>> {
+    rectangle "Build Context" as context {
+        + Current anomaly details
+        + Historical metrics
+        + Similar past incidents
+        + System topology
+        + Recent changes
+    }
+
+    rectangle "Create Prompt" as prompt {
+        System: "You are SRE expert"
+        User: "Analyze this anomaly..."
+        Context: [Full context]
+    }
+}
+
+rectangle "5. LLM Generation" as step5 <<ai>> {
+    rectangle "Perplexity API" as llm {
+        Model: Sonar
+        Temperature: 0.3
+        Max Tokens: 1500
+    }
+
+    rectangle "Response" as response {
+        - Root cause
+        - Impact assessment
+        - Remediation steps
+        - Prevention tips
+    }
+}
+
+rectangle "6. Storage & Display" as step6 <<output>> {
+    rectangle "PostgreSQL" as db {
+        Table: rca_analyses
+        + rca_text
+        + rca_summary
+        + metadata
+    }
+
+    rectangle "Grafana" as grafana {
+        Annotation: Orange line
+        Tooltip: RCA summary
+        Link: Full analysis
+    }
+}
+
+' Flow arrows
+step1 -down-> step2 : "Anomaly\ndetails"
+step2 -down-> step3 : "Context\ndata"
+step3 -down-> step4 : "Similar\ncases"
+step4 -down-> step5 : "Prompt\nwith context"
+step5 -down-> step6 : "Generated\nRCA"
+
+' Side annotations
+note right of step1
+    **Input:**
+    - Metric values
+    - Timestamp
+    - Service name
+end note
+
+note right of step3
+    **RAG Components:**
+    - Sentence Transformers
+    - ChromaDB vector store
+    - 10 seed anomalies
+    - Growing knowledge base
+end note
+
+note right of step5
+    **LLM Parameters:**
+    - Temperature: 0.3 (focused)
+    - Max tokens: 1500
+    - Timeout: 30s
+    - Retry: 3 attempts
+end note
+
+note right of step6
+    **Output Formats:**
+    1. Full RCA (PostgreSQL)
+    2. Summary (Grafana)
+    3. JSON (API response)
+end note
+
+' Timing information
+note bottom
+    **End-to-End Timing:**
+    Step 1: <1ms (model inference)
+    Step 2: 100ms (query Prometheus + Loki)
+    Step 3: 50ms (vector search)
+    Step 4: 10ms (prompt building)
+    Step 5: 1200ms (LLM generation)
+    Step 6: 15ms (database insert)
+    **Total: ~1.8 seconds average**
+end note
+
+legend right
+    **RAG Benefits:**
+
+    ✅ **Grounded Responses**
+    - Based on historical data
+    - Reduces hallucinations
+
+    ✅ **Contextual Insights**
+    - Leverages similar past incidents
+    - Learns from history
+
+    ✅ **Improved Accuracy**
+    - Better than zero-shot LLM
+    - Domain-specific knowledge
+
+    ✅ **Knowledge Retention**
+    - Grows over time
+    - Institutional memory
+
+    **Technologies:**
+    - Embedding: Sentence-Transformers
+    - Vector DB: ChromaDB
+    - LLM: Perplexity AI (Sonar)
+end legend
+
+@enduml

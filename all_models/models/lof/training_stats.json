@@ -1,0 +1,10 @@
+{
+  "model": "Local Outlier Factor",
+  "training_time_seconds": 0.0531003475189209,
+  "test_anomaly_rate": 0.06976744186046512,
+  "hyperparameters": {
+    "n_neighbors": 10,
+    "contamination": 0.05
+  },
+  "optimization": "Reduced neighbors and increased contamination for small dataset"
+}

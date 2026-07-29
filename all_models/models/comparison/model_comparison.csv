@@ -1,0 +1,7 @@
+Model,Type,Training Time,Test Anomaly Rate (%),Production Ready
+Isolation Forest,Tree (Unsupervised),~5 min,3.88,Yes ✅
+One-Class SVM,Kernel (Unsupervised),0.0 min,6.2,Yes ✅
+Local Outlier Factor,Density (Unsupervised),0.0 min,6.98,Yes ✅
+Random Forest,Tree (Supervised),0.0 min,3.49,Maybe ⚠️
+Autoencoder,Neural Net (Unsup.),0.6 min,5.04,Yes ✅
+LSTM Autoencoder,RNN (Unsupervised),~180 min,3.13,No ❌

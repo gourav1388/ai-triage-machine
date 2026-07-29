@@ -1,0 +1,10 @@
+FROM prom/prometheus:latest
+
+# Ensure we run as root to install curl
+USER root
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends curl ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+USER 1000
